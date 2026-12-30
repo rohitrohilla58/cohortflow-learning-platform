@@ -17,7 +17,7 @@ router.post('/enrolments/:enrolmentId/simulate', requireAuth, requireCsrf, requi
       where: { id: request.params.enrolmentId },
       include: { payments: { orderBy: { createdAt: 'desc' }, take: 1 } },
     });
-    if (!enrolment || enrolment.studentId !== request.auth?.id ?? '') {
+    if (!enrolment || enrolment.studentId !== (request.auth?.id ?? '')) {
       response.status(404).json({ error: { code: 'ENROLMENT_NOT_FOUND', message: 'Enrolment not found.' } });
       return;
     }
