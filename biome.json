@@ -17,6 +17,9 @@
       "preset": "recommended",
       "style": {
         "useTemplate": "off"
+      },
+      "complexity": {
+        "useOptionalChain": "off"
       }
     }
   },
