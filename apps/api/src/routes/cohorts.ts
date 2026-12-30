@@ -114,7 +114,7 @@ router.post('/:id/enrol', requireAuth, requireCsrf, requireRoles('STUDENT'), asy
             include: { payments: true },
           });
           if (existing && ['CONFIRMED', 'PENDING', 'COMPLETED'].includes(existing.status)) return { existing };
-          const confirmedCount = await tx.enrolment.count({ where: { cohortId: cohort.id, status: 'CONFIRMED' } });
+          const confirmedCount = await tx.enrolment.count({ where: { cohortId: cohort.id, status: { in: ['CONFIRMED', 'PENDING'] } } });
           const decision = evaluateEnrolmentEligibility({
             cohortStatus: cohort.status,
             enrolmentEndsAt: cohort.enrolmentEndsAt,
