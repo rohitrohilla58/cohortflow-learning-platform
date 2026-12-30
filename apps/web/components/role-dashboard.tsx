@@ -12,11 +12,11 @@ type DashboardUser = {
 };
 
 const menus: Record<DashboardUser['role'], string[]> = {
-  STUDENT: ['Overview', 'My courses', 'Live classes', 'Assignments', 'Quizzes', 'Community', 'Notifications', 'Certificates', 'Payments', 'Support', 'Profile'],
-  INSTRUCTOR: ['Overview', 'Course builder', 'Cohorts', 'Students', 'Sessions', 'Assignments', 'Submissions', 'Discussions', 'Announcements', 'Analytics'],
-  MENTOR: ['Overview', 'Assigned cohorts', 'Project reviews', 'Discussions'],
-  ADMINISTRATOR: ['Dashboard', 'Users', 'Instructors', 'Courses', 'Categories', 'Cohorts', 'Enrolments', 'Payments', 'Reports', 'Support', 'Settings', 'Audit logs'],
-  SUPER_ADMIN: ['Dashboard', 'Users', 'Instructors', 'Courses', 'Categories', 'Cohorts', 'Enrolments', 'Payments', 'Reports', 'Support', 'Settings', 'Permissions', 'Audit logs'],
+  STUDENT: ['Overview', 'My courses', 'Live classes', 'Assignments', 'Quizzes', 'Community', 'Notifications', 'Certificates', 'Support'],
+  INSTRUCTOR: ['Overview', 'Course builder', 'Cohorts', 'Sessions', 'Assignments', 'Quizzes', 'Submissions'],
+  MENTOR: ['Overview', 'Assigned cohorts', 'Project reviews'],
+  ADMINISTRATOR: ['Dashboard', 'Analytics', 'Users', 'Courses', 'Reports', 'Support'],
+  SUPER_ADMIN: ['Dashboard', 'Analytics', 'Users', 'Courses', 'Reports', 'Support', 'Audit logs'],
 };
 
 export function RoleDashboard({ allowedRoles, heading, description }: { allowedRoles: DashboardUser['role'][]; heading: string; description: string }) {
@@ -55,6 +55,7 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
   const navigation = menus[user.role];
   const navigationLinks: Record<string, string> = user.role === 'STUDENT'
     ? {
+        Overview: '/dashboard',
         'My courses': '/dashboard/courses',
         'Live classes': '/dashboard/live-classes',
         Assignments: '/dashboard/assignments',
@@ -66,11 +67,13 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
       }
     : user.role === 'INSTRUCTOR'
       ? {
+          Overview: '/instructor',
           'Course builder': '/instructor/courses/new',
           Cohorts: '/instructor/cohorts/new',
           Sessions: '/instructor/sessions/new',
           Assignments: '/instructor/assignments/new',
           Quizzes: '/instructor/quizzes/new',
+          Submissions: '/instructor/submissions',
         }
       : user.role === 'ADMINISTRATOR' || user.role === 'SUPER_ADMIN'
         ? {
@@ -82,13 +85,13 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
             Support: '/admin/support',
             'Audit logs': '/admin/audit-logs',
           }
-        : { 'Assigned cohorts': '/mentor', 'Project reviews': '/mentor' };
+        : { Overview: '/mentor', 'Assigned cohorts': '/mentor', 'Project reviews': '/mentor' };
   return (
     <div className="min-h-screen bg-[#f7f8fc] lg:flex">
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-5 lg:flex lg:flex-col">
         <a href="/" className="flex items-center gap-2.5 px-2 py-2"><span className="grid size-9 place-items-center rounded-xl bg-indigo-600 font-bold text-white">C</span><span className="text-lg font-bold text-slate-950">cohort<span className="text-indigo-600">flow</span></span></a>
         <p className="mt-8 px-3 text-[10px] font-bold tracking-[.18em] text-slate-400">WORKSPACE</p>
-        <nav className="mt-3 grid gap-1">{navigation.map((item, index) => <a key={item} href={navigationLinks[item] ?? (index === 0 ? '#' : '#')} className={index === 0 ? 'rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700' : 'rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'}>{item}</a>)}</nav>
+        <nav className="mt-3 grid gap-1">{navigation.map((item, index) => <a key={item} href={navigationLinks[item] ?? '#'} className={index === 0 ? 'rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-semibold text-indigo-700' : 'rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'}>{item}</a>)}</nav>
         <div className="mt-auto rounded-2xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-800">Need a hand?</p><p className="mt-1 text-xs leading-5 text-slate-500">Visit the help centre for support.</p><a href="/faq" className="mt-3 inline-flex text-xs font-semibold text-indigo-700">Help centre →</a></div>
       </aside>
       <div className="min-w-0 flex-1">
