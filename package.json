@@ -10,10 +10,11 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "vitest run",
     "test:e2e": "pnpm --filter @cohortflow/web test:e2e",
     "db:generate": "pnpm --filter @cohortflow/api db:generate",
     "db:migrate": "pnpm --filter @cohortflow/api db:migrate",
+    "db:deploy": "pnpm --filter @cohortflow/api db:deploy",
     "db:seed": "pnpm --filter @cohortflow/api db:seed"
   },
   "devDependencies": {

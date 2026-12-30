@@ -12,6 +12,23 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cohortflow
+          POSTGRES_PASSWORD: cohortflow_ci
+          POSTGRES_DB: cohortflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cohortflow -d cohortflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://cohortflow:cohortflow_ci@localhost:5432/cohortflow?schema=public
+      NODE_ENV: test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -23,6 +40,12 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Validate database schema
+        run: pnpm --filter @cohortflow/api exec prisma validate
+      - name: Generate database client
+        run: pnpm --filter @cohortflow/api exec prisma generate
+      - name: Apply schema for integration checks
+        run: pnpm --filter @cohortflow/api exec prisma db push
       - name: Lint
         run: pnpm lint
       - name: Typecheck
