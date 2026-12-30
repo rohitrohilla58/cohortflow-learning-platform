@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
@@ -14,7 +15,7 @@ router.post('/enrolments/:enrolmentId/simulate', requireAuth, requireCsrf, requi
       return;
     }
     const enrolment = await prisma.enrolment.findUnique({
-      where: { id: request.params.enrolmentId },
+      where: { id: routeParam(request.params.enrolmentId) },
       include: { payments: { orderBy: { createdAt: 'desc' }, take: 1 } },
     });
     if (!enrolment || enrolment.studentId !== (request.auth?.id ?? '')) {
