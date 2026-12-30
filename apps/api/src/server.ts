@@ -10,7 +10,6 @@ import { coursesRouter } from './routes/courses.js';
 import { cohortsRouter } from './routes/cohorts.js';
 import { paymentsRouter } from './routes/payments.js';
 import { sessionsRouter } from './routes/sessions.js';
-import { assignmentsRouter } from './routes/assignments.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -25,40 +24,23 @@ app.use(cookieParser());
 app.use(pinoHttp({ logger }));
 
 app.get('/health', (_request, response) => {
-  response.status(200).json({
-    status: 'ok',
-    service: 'cohortflow-api',
-    timestamp: new Date().toISOString(),
-  });
+  response.status(200).json({ status: 'ok', service: 'cohortflow-api', timestamp: new Date().toISOString() });
 });
-
 app.get('/api/v1', (_request, response) => {
-  response.status(200).json({
-    data: { name: 'CohortFlow API', version: 'v1' },
-    message: 'API is running',
-  });
+  response.status(200).json({ data: { name: 'CohortFlow API', version: 'v1' }, message: 'API is running' });
 });
-
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/courses', coursesRouter);
 app.use('/api/v1/cohorts', cohortsRouter);
 app.use('/api/v1/payments', paymentsRouter);
 app.use('/api/v1/sessions', sessionsRouter);
-app.use('/api/v1/assignments', assignmentsRouter);
 
 app.use((_request, response) => {
-  response.status(404).json({
-    error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' },
-  });
+  response.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
 });
-
 app.use((error: unknown, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
   logger.error({ err: error }, 'Unhandled request error');
-  response.status(500).json({
-    error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred.' },
-  });
+  response.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred.' } });
 });
 
-app.listen(port, () => {
-  logger.info({ port }, 'CohortFlow API listening');
-});
+app.listen(port, () => logger.info({ port }, 'CohortFlow API listening'));
