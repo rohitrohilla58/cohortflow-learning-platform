@@ -10,9 +10,9 @@ const router = Router();
 
 router.get('/mine/list', requireAuth, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
   try {
-    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role);
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
     const courses = await prisma.course.findMany({
-      where: isAdmin ? { deletedAt: null } : { deletedAt: null, OR: [{ authorId: request.auth!.id }, { instructorId: request.auth!.id }] },
+      where: isAdmin ? { deletedAt: null } : { deletedAt: null, OR: [{ authorId: request.auth?.id ?? '' }, { instructorId: request.auth?.id ?? '' }] },
       include: { category: true, cohorts: { orderBy: { startsAt: 'desc' }, take: 5 } },
       orderBy: { updatedAt: 'desc' },
     });
@@ -162,7 +162,7 @@ router.post('/', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTR
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Review the course details.', details: parsed.error.flatten() } });
       return;
     }
-    const user = await prisma.user.findUnique({ where: { id: request.auth!.id } });
+    const user = await prisma.user.findUnique({ where: { id: request.auth?.id ?? '' } });
     if (!user || (user.role === 'INSTRUCTOR' && !user.instructorApproved)) {
       response.status(403).json({ error: { code: 'INSTRUCTOR_NOT_APPROVED', message: 'Instructor approval is required before creating courses.' } });
       return;
@@ -195,8 +195,8 @@ router.patch('/:id', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMIN
       response.status(404).json({ error: { code: 'COURSE_NOT_FOUND', message: 'Course not found.' } });
       return;
     }
-    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role);
-    if (!isAdmin && existing.authorId !== request.auth!.id && existing.instructorId !== request.auth!.id) {
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
+    if (!isAdmin && existing.authorId !== request.auth?.id ?? '' && existing.instructorId !== request.auth?.id ?? '') {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot edit this course.' } });
       return;
     }
@@ -274,8 +274,8 @@ router.post('/:id/submit', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 
       response.status(404).json({ error: { code: 'COURSE_NOT_FOUND', message: 'Course not found.' } });
       return;
     }
-    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role);
-    if (!isAdmin && course.authorId !== request.auth!.id && course.instructorId !== request.auth!.id) {
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
+    if (!isAdmin && course.authorId !== request.auth?.id ?? '' && course.instructorId !== request.auth?.id ?? '') {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot submit this course.' } });
       return;
     }
@@ -307,7 +307,7 @@ router.post('/:id/decision', requireAuth, requireCsrf, requireRoles('ADMINISTRAT
       });
       await tx.auditLog.create({
         data: {
-          actorId: request.auth!.id,
+          actorId: request.auth?.id ?? '',
           action: parsed.data.decision === 'APPROVE' ? 'COURSE_APPROVED' : 'COURSE_REJECTED',
           entityType: 'Course',
           entityId: existing.id,
