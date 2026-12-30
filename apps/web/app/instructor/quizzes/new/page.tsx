@@ -5,6 +5,7 @@ import { apiRequest } from '../../../../lib/api';
 
 type Cohort = { id: string; name: string; courseId: string };
 type Course = { id: string; title: string; cohorts: Cohort[] };
+const optionKeys = ['option-a', 'option-b', 'option-c', 'option-d'] as const;
 
 export default function NewQuizPage() {
   const [cohorts, setCohorts] = useState<(Cohort & { courseTitle: string })[]>([]);
