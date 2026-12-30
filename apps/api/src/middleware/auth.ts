@@ -16,7 +16,7 @@ export async function requireAuth(request: Request, response: Response, next: Ne
       where: { tokenHash: hashOpaqueToken(token), revokedAt: null, expiresAt: { gt: new Date() } },
       include: { user: true },
     });
-    if (!session || session.user.status !== 'ACTIVE' || session.user.deletedAt) {
+    if (session?.user.status !== 'ACTIVE' || session?.user.deletedAt) {
       response.status(401).json({ error: { code: 'SESSION_EXPIRED', message: 'Your session has expired.' } });
       return;
     }
