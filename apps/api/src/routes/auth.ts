@@ -95,7 +95,7 @@ router.post('/register', async (request, response, next) => {
       return created;
     });
     if (process.env.NODE_ENV !== 'production') {
-      console.info('[CohortFlow email verification]', (process.env.WEB_URL ?? 'http://localhost:3000') + '/verify-email?token=' + rawToken);
+      console.info('[CohortFlow email verification]', `${process.env.WEB_URL ?? 'http://localhost:3000'}/verify-email?token=${rawToken}`);
     }
     response.status(201).json({
       data: { userId: user.id },
@@ -219,7 +219,7 @@ router.post('/forgot-password', async (request, response, next) => {
         },
       });
       if (process.env.NODE_ENV !== 'production') {
-        console.info('[CohortFlow password reset]', (process.env.WEB_URL ?? 'http://localhost:3000') + '/reset-password?token=' + rawToken);
+        console.info('[CohortFlow password reset]', `${process.env.WEB_URL ?? 'http://localhost:3000'}/reset-password?token=${rawToken}`);
       }
     }
     response.status(200).json({ message: 'If an account exists, password reset instructions will be sent.' });
