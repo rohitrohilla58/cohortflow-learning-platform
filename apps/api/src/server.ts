@@ -10,6 +10,7 @@ import { coursesRouter } from './routes/courses.js';
 import { cohortsRouter } from './routes/cohorts.js';
 import { paymentsRouter } from './routes/payments.js';
 import { sessionsRouter } from './routes/sessions.js';
+import { assignmentsRouter } from './routes/assignments.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -34,6 +35,7 @@ app.use('/api/v1/courses', coursesRouter);
 app.use('/api/v1/cohorts', cohortsRouter);
 app.use('/api/v1/payments', paymentsRouter);
 app.use('/api/v1/sessions', sessionsRouter);
+app.use('/api/v1/assignments', assignmentsRouter);
 
 app.use((_request, response) => {
   response.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
@@ -42,5 +44,4 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
   logger.error({ err: error }, 'Unhandled request error');
   response.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred.' } });
 });
-
 app.listen(port, () => logger.info({ port }, 'CohortFlow API listening'));
