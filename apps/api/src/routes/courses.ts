@@ -214,6 +214,59 @@ router.patch('/:id', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMIN
   }
 });
 
+router.put('/:id/curriculum', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
+  try {
+    const parsed = z.object({
+      modules: z.array(z.object({
+        title: z.string().trim().min(3).max(160),
+        description: z.string().max(2000).optional(),
+        lessons: z.array(z.object({
+          title: z.string().trim().min(3).max(160),
+          summary: z.string().max(500).optional(),
+          content: z.string().max(20000).optional(),
+          videoUrl: z.url().optional(),
+          durationMin: z.number().int().min(1).max(600).default(10),
+          isPreview: z.boolean().default(false),
+        })).min(1).max(40),
+      })).min(1).max(20),
+    }).safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Each module needs at least one valid lesson.', details: parsed.error.flatten() } });
+      return;
+    }
+    const course = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? '');
+    if (!course || course.deletedAt || course.status !== 'DRAFT' || (!isAdmin && course.authorId !== (request.auth?.id ?? '') && course.instructorId !== (request.auth?.id ?? ''))) {
+      response.status(403).json({ error: { code: 'FORBIDDEN', message: 'Only the course owner can edit a draft curriculum.' } });
+      return;
+    }
+    const modules = await prisma.$transaction(async (tx) => {
+      await tx.courseModule.deleteMany({ where: { courseId: course.id } });
+      const created = [];
+      for (const [moduleIndex, module] of parsed.data.modules.entries()) {
+        const item = await tx.courseModule.create({
+          data: {
+            courseId: course.id,
+            title: module.title,
+            description: module.description,
+            position: moduleIndex + 1,
+            lessons: {
+              create: module.lessons.map((lesson, lessonIndex) => ({
+                ...lesson,
+                position: lessonIndex + 1,
+              })),
+            },
+          },
+          include: { lessons: true },
+        });
+        created.push(item);
+      }
+      return created;
+    });
+    response.status(200).json({ data: { modules }, message: 'Course curriculum saved.' });
+  } catch (error) { next(error); }
+});
+
 router.post('/:id/submit', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
   try {
     const course = await prisma.course.findUnique({ where: { id: request.params.id } });
