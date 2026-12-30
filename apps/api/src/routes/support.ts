@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
@@ -53,7 +54,7 @@ router.patch('/tickets/:ticketId', requireAuth, requireCsrf, requireRoles('ADMIN
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid support ticket update.' } });
       return;
     }
-    const ticket = await prisma.supportTicket.update({ where: { id: request.params.ticketId }, data: parsed.data });
+    const ticket = await prisma.supportTicket.update({ where: { id: routeParam(request.params.ticketId) }, data: parsed.data });
     response.status(200).json({ data: { ticket }, message: 'Support ticket updated.' });
   } catch (error) { next(error); }
 });
