@@ -4,7 +4,7 @@ Research checked on 2026-12-30. Version ranges are pinned by major/minor in pack
 
 | Component | Selected version/range | Official documentation and decision |
 |---|---|---|
-| Node.js | 24.x | https://nodejs.org/en/about/previous-releases — current LTS line. |
+| Node.js | 24.11+ (24 LTS) | https://nodejs.org/en/about/previous-releases — current LTS line. |
 | pnpm | 10.x | https://pnpm.io/installation — workspace package manager. |
 | Next.js | 16.x App Router | https://nextjs.org/docs/app — routing, layouts and React server/client components. |
 | React | 19.x | https://react.dev/reference/react — component and hook APIs. |
