@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { evaluateEnrolmentEligibility } from '../domain/enrolment.js';
@@ -53,7 +54,7 @@ router.post('/', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTR
       return;
     }
     const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
-    if (!isAdmin && course.authorId !== request.auth?.id ?? '' && course.instructorId !== request.auth?.id ?? '') {
+    if (!isAdmin && course.authorId !== (request.auth?.id ?? '') && course.instructorId !== (request.auth?.id ?? '')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot create a cohort for this course.' } });
       return;
     }
@@ -80,7 +81,7 @@ router.post('/', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTR
 router.get('/:id', async (request, response, next) => {
   try {
     const cohort = await prisma.cohort.findUnique({
-      where: { id: request.params.id },
+      where: { id: routeParam(request.params.id) },
       include: {
         course: { select: { id: true, title: true, slug: true, pricePaise: true, currency: true } },
         instructor: { include: { profile: true } },
@@ -107,7 +108,7 @@ router.post('/:id/enrol', requireAuth, requireCsrf, requireRoles('STUDENT'), asy
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const result = await prisma.$transaction(async (tx) => {
-          const cohort = await tx.cohort.findUnique({ where: { id: request.params.id }, include: { course: true } });
+          const cohort = await tx.cohort.findUnique({ where: { id: routeParam(request.params.id) }, include: { course: true } });
           if (!cohort || cohort.course.status !== 'PUBLISHED' || cohort.course.deletedAt) return { error: 'COHORT_NOT_FOUND' as const };
           const existing = await tx.enrolment.findUnique({
             where: { cohortId_studentId: { cohortId: cohort.id, studentId: request.auth?.id ?? '' } },
