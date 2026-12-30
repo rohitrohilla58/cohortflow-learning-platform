@@ -17,7 +17,7 @@ export default function LiveClassesPage() {
       try {
         const enrolled = await apiRequest<{ enrolments: Enrolment[] }>('/api/v1/cohorts/mine/list');
         const cohorts = enrolled.data?.enrolments.map((item) => item.cohort) ?? [];
-        const results = await Promise.all(cohorts.map((cohort) => apiRequest<{ sessions: Session[] }>('/api/v1/sessions/cohorts/' + cohort.id)));
+        const results = await Promise.all(cohorts.map((cohort) => apiRequest<{ sessions: Session[] }>(`/api/v1/sessions/cohorts/${cohort.id}`)));
         setSessions(results.flatMap((result) => result.data?.sessions ?? []).sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unable to load live classes.');
@@ -28,7 +28,7 @@ export default function LiveClassesPage() {
 
   async function join(sessionId: string) {
     try {
-      const result = await apiRequest<{ meetingUrl: string }>('/api/v1/sessions/' + sessionId + '/join');
+      const result = await apiRequest<{ meetingUrl: string }>(`/api/v1/sessions/${sessionId}/join`);
       if (result.data?.meetingUrl) window.location.assign(result.data.meetingUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'This session cannot be joined yet.');
