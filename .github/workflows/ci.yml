@@ -1,3 +1,4 @@
+# Continuous integration for CohortFlow
 name: CI
 
 on:
