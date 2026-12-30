@@ -25,6 +25,19 @@ async function main() {
     },
   });
 
+  const superAdmin = await prisma.user.upsert({
+    where: { email: 'superadmin@cohortflow.local' },
+    update: {},
+    create: {
+      email: 'superadmin@cohortflow.local',
+      passwordHash,
+      role: 'SUPER_ADMIN',
+      status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
+      profile: { create: { fullName: 'Morgan Super Admin', headline: 'Local platform owner' } },
+    },
+  });
+
   const instructor = await prisma.user.upsert({
     where: { email: 'instructor@cohortflow.local' },
     update: {},
@@ -121,6 +134,7 @@ async function main() {
 
   console.info('Seeded fictional CohortFlow accounts and a sample course.', {
     admin: admin.email,
+    superAdmin: superAdmin.email,
     instructor: instructor.email,
     student: student.email,
   });
