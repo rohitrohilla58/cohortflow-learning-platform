@@ -22,7 +22,7 @@ export default function StudentQuizzesPage() {
         const enrolled = await apiRequest<{ enrolments: { cohort: Cohort }[] }>('/api/v1/cohorts/mine/list');
         const cohorts = enrolled.data?.enrolments.map((item) => item.cohort) ?? [];
         const responses = await Promise.all(cohorts.map((cohort) => apiRequest<{ quizzes: Quiz[] }>(`/api/v1/quizzes/cohorts/${cohort.id}`)));
-        setQuizzes(responses.flatMap((response, index) => (response.data?.quizzes ?? []).map((quiz) => ({ ...quiz, cohortName: cohorts[index].name, courseTitle: cohorts[index].course.title }))));
+        setQuizzes(responses.flatMap((response, index) => { const cohort = cohorts[index]; return cohort ? (response.data?.quizzes ?? []).map((quiz) => ({ ...quiz, cohortName: cohort.name, courseTitle: cohort.course.title })) : []; }));
       } catch (err) { setError(err instanceof Error ? err.message : 'Unable to load quizzes.'); }
     }
     void load();
