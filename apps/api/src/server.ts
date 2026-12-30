@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import pino from 'pino';
 import pinoHttp from 'pino-http';
 import { authRouter } from './routes/auth.js';
+import { coursesRouter } from './routes/courses.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -35,6 +36,7 @@ app.get('/api/v1', (_request, response) => {
 });
 
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/courses', coursesRouter);
 
 app.use((_request, response) => {
   response.status(404).json({
