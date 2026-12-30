@@ -17,6 +17,7 @@ import { notificationsRouter } from './routes/notifications.js';
 import { certificatesRouter } from './routes/certificates.js';
 import { adminRouter } from './routes/admin.js';
 import { supportRouter } from './routes/support.js';
+import { learningRouter } from './routes/learning.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -48,6 +49,7 @@ app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/certificates', certificatesRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use('/api/v1/support', supportRouter);
+app.use('/api/v1/learning', learningRouter);
 
 app.use((_request, response) => {
   response.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
