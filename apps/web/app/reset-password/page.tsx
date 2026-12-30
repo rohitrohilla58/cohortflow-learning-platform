@@ -34,7 +34,7 @@ function ResetPasswordForm() {
         <label className="grid gap-2 text-sm font-medium text-slate-700">New password<input required type="password" minLength={12} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50" /></label>
         {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-        <button disabled={!token || busy} className="h-12 rounded-xl bg-indigo-600 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{busy ? 'Updating…' : 'Update password'}</button>
+        <button type="submit" disabled={!token || busy} className="h-12 rounded-xl bg-indigo-600 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{busy ? 'Updating…' : 'Update password'}</button>
       </form>
       <p className="mt-6 text-center text-sm"><a href="/login" className="font-semibold text-indigo-600">Back to sign in</a></p>
     </AuthCard>
