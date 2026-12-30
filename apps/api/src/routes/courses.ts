@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
@@ -80,7 +81,7 @@ router.get('/', async (request, response, next) => {
 router.get('/:slug', async (request, response, next) => {
   try {
     const course = await prisma.course.findFirst({
-      where: { slug: request.params.slug, status: 'PUBLISHED', deletedAt: null },
+      where: { slug: routeParam(request.params.slug), status: 'PUBLISHED', deletedAt: null },
       include: {
         category: true,
         instructor: { include: { profile: true } },
@@ -110,7 +111,7 @@ router.post('/:id/modules', requireAuth, requireCsrf, requireRoles('INSTRUCTOR',
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Provide a valid module title.' } });
       return;
     }
-    const course = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const course = await prisma.course.findUnique({ where: { id: routeParam(request.params.id) } });
     const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? '');
     if (!course || course.deletedAt || (!isAdmin && course.authorId !== (request.auth?.id ?? '') && course.instructorId !== (request.auth?.id ?? ''))) {
       response.status(404).json({ error: { code: 'COURSE_NOT_FOUND', message: 'Course not found or access denied.' } });
@@ -141,7 +142,7 @@ router.post('/modules/:moduleId/lessons', requireAuth, requireCsrf, requireRoles
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Review lesson details.', details: parsed.error.flatten() } });
       return;
     }
-    const module = await prisma.courseModule.findUnique({ where: { id: request.params.moduleId }, include: { course: true } });
+    const module = await prisma.courseModule.findUnique({ where: { id: routeParam(request.params.moduleId) }, include: { course: true } });
     const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? '');
     if (!module || (!isAdmin && module.course.authorId !== (request.auth?.id ?? '') && module.course.instructorId !== (request.auth?.id ?? ''))) {
       response.status(404).json({ error: { code: 'MODULE_NOT_FOUND', message: 'Module not found or access denied.' } });
@@ -190,13 +191,13 @@ router.patch('/:id', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMIN
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Review the course details.', details: parsed.error.flatten() } });
       return;
     }
-    const existing = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const existing = await prisma.course.findUnique({ where: { id: routeParam(request.params.id) } });
     if (!existing || existing.deletedAt) {
       response.status(404).json({ error: { code: 'COURSE_NOT_FOUND', message: 'Course not found.' } });
       return;
     }
     const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
-    if (!isAdmin && existing.authorId !== request.auth?.id ?? '' && existing.instructorId !== request.auth?.id ?? '') {
+    if (!isAdmin && existing.authorId !== (request.auth?.id ?? '') && existing.instructorId !== (request.auth?.id ?? '')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot edit this course.' } });
       return;
     }
@@ -234,7 +235,7 @@ router.put('/:id/curriculum', requireAuth, requireCsrf, requireRoles('INSTRUCTOR
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Each module needs at least one valid lesson.', details: parsed.error.flatten() } });
       return;
     }
-    const course = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const course = await prisma.course.findUnique({ where: { id: routeParam(request.params.id) } });
     const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? '');
     if (!course || course.deletedAt || course.status !== 'DRAFT' || (!isAdmin && course.authorId !== (request.auth?.id ?? '') && course.instructorId !== (request.auth?.id ?? ''))) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'Only the course owner can edit a draft curriculum.' } });
@@ -269,13 +270,13 @@ router.put('/:id/curriculum', requireAuth, requireCsrf, requireRoles('INSTRUCTOR
 
 router.post('/:id/submit', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
   try {
-    const course = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const course = await prisma.course.findUnique({ where: { id: routeParam(request.params.id) } });
     if (!course || course.deletedAt) {
       response.status(404).json({ error: { code: 'COURSE_NOT_FOUND', message: 'Course not found.' } });
       return;
     }
     const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
-    if (!isAdmin && course.authorId !== request.auth?.id ?? '' && course.instructorId !== request.auth?.id ?? '') {
+    if (!isAdmin && course.authorId !== (request.auth?.id ?? '') && course.instructorId !== (request.auth?.id ?? '')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot submit this course.' } });
       return;
     }
@@ -293,7 +294,7 @@ router.post('/:id/decision', requireAuth, requireCsrf, requireRoles('ADMINISTRAT
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Choose approve or reject.' } });
       return;
     }
-    const existing = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const existing = await prisma.course.findUnique({ where: { id: routeParam(request.params.id) } });
     if (!existing || existing.status !== 'PENDING') {
       response.status(404).json({ error: { code: 'PENDING_COURSE_NOT_FOUND', message: 'No pending course was found.' } });
       return;
