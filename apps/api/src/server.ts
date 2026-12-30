@@ -7,6 +7,10 @@ import pino from 'pino';
 import { pinoHttp } from 'pino-http';
 import { authRouter } from './routes/auth.js';
 import { coursesRouter } from './routes/courses.js';
+import { cohortsRouter } from './routes/cohorts.js';
+import { paymentsRouter } from './routes/payments.js';
+import { sessionsRouter } from './routes/sessions.js';
+import { assignmentsRouter } from './routes/assignments.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -37,6 +41,10 @@ app.get('/api/v1', (_request, response) => {
 
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/courses', coursesRouter);
+app.use('/api/v1/cohorts', cohortsRouter);
+app.use('/api/v1/payments', paymentsRouter);
+app.use('/api/v1/sessions', sessionsRouter);
+app.use('/api/v1/assignments', assignmentsRouter);
 
 app.use((_request, response) => {
   response.status(404).json({
