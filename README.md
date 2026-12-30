@@ -1,46 +1,62 @@
 # CohortFlow
 
-CohortFlow is a cohort-based learning management platform that I built to bring course content, enrolment, assignments, quizzes and learner progress into one place.
+CohortFlow is a cohort-based learning management system that I developed as a full-stack project. I wanted to build something closer to how a real training platform works, rather than a basic course-listing website.
 
-A course contains the learning material, while a cohort represents a scheduled batch with its own instructor, dates and enrolled students.
+The main idea is to separate a **course** from a **cohort**. A course holds the curriculum and learning material. A cohort is a scheduled batch of that course, with its own dates, instructor, capacity and enrolled students.
 
-## What it does
+## Features
 
-- Student, Instructor, Mentor, Administrator and Super Admin roles.
-- User registration, login, email verification and password reset flows.
-- Course creation, curriculum management and admin course approval.
-- Cohort creation, course discovery and student enrolment.
-- Lesson access and progress tracking.
-- Live-session scheduling and attendance tracking using external meeting links.
-- Assignments, submissions, grading and feedback.
-- Quizzes with server-side scoring.
-- Cohort discussions, comments and moderation.
-- In-app notifications.
-- Course completion and PDF certificates with public verification.
-- Admin tools for users, courses, support tickets and audit logs.
+The application has five roles: Student, Instructor, Mentor, Administrator and Super Admin. Access is checked by the API, including role and resource-level permissions.
 
-Role and access checks are handled by the API, not just by hiding frontend pages or buttons.
+### Accounts and access
+- Student registration and login
+- Email verification and password-reset token flows
+- Argon2id password hashing
+- HTTP-only session cookies and CSRF protection
+- Server-side role and access checks
 
-## Tech stack
+### Courses and cohorts
+- Course creation and curriculum management
+- Course review and approval by an administrator
+- Cohort creation and course discovery
+- Student enrolment with duplicate-enrolment, capacity and deadline checks
+- Simulated payment outcomes for the enrolment flow
 
-| Area | Tools |
+### Learning and assessment
+- Enrolled-course dashboard
+- Protected lesson access and lesson progress tracking
+- Live-session scheduling, meeting links and attendance records
+- Assignments, text/URL submissions, grading and feedback
+- Quizzes with server-side scoring and attempt history
+- Cohort discussions, comments and moderation
+
+### Platform administration
+- In-app notifications
+- Course completion tracking and PDF certificates
+- Public certificate verification
+- User and course administration
+- Support tickets, moderation reports and audit records
+
+## Technology
+
+| Part | Technology |
 |---|---|
 | Frontend | Next.js, React, TypeScript, Tailwind CSS |
 | Backend | Node.js, Express 5 |
 | Database | PostgreSQL, Prisma |
 | Validation | Zod |
 | Authentication | Argon2id, HTTP-only cookies, CSRF protection |
-| Testing | Vitest, Supertest, Playwright |
-| Tooling | pnpm, Biome, Docker Compose, GitHub Actions |
+| Tests | Vitest, Supertest, Playwright |
+| Development tools | pnpm, Biome, Docker Compose, GitHub Actions |
 
-The project is organised as a pnpm monorepo:
+I organised the code as a pnpm workspace:
 
-- `apps/web` — Next.js frontend
-- `apps/api` — Express API, Prisma schema and seed data
+- `apps/web` — Next.js application
+- `apps/api` — Express API, Prisma schema and seed script
 - `packages/shared` — shared TypeScript code
-- `docs` — project notes and API documentation
+- `docs` — architecture notes, API documentation and project decisions
 
-## Run locally
+## Run the project locally
 
 ### Requirements
 
@@ -48,7 +64,7 @@ The project is organised as a pnpm monorepo:
 - pnpm 10
 - Docker with Docker Compose
 
-### Setup
+### Installation
 
 ```bash
 git clone https://github.com/rohitrohilla58/cohortflow-learning-platform.git
@@ -64,26 +80,26 @@ pnpm db:seed
 pnpm dev
 ```
 
-The web app runs at [http://localhost:3000](http://localhost:3000). The API health endpoint is [http://localhost:4000/health](http://localhost:4000/health).
+The frontend is available at [http://localhost:3000](http://localhost:3000). The API health check is [http://localhost:4000/health](http://localhost:4000/health).
 
-The example environment file contains local development values. Replace the cookie and CSRF secrets with your own random values before running the app. Do not use the example secrets in a deployed environment.
+The values in `.env.example` are for local development. Replace the cookie and CSRF secrets with your own random values before using the application in any shared environment.
 
-### Seed accounts
+### Demo accounts
 
-The seed script creates fictional accounts for local testing:
+The seed script creates fictional accounts for local testing.
 
 | Role | Email |
 |---|---|
-| Administrator | admin@cohortflow.local |
-| Super Admin | superadmin@cohortflow.local |
-| Instructor | instructor@cohortflow.local |
-| Student | student@cohortflow.local |
+| Administrator | `admin@cohortflow.local` |
+| Super Admin | `superadmin@cohortflow.local` |
+| Instructor | `instructor@cohortflow.local` |
+| Student | `student@cohortflow.local` |
 
-The local seed password is `CohortFlow-Demo-2026!` for these accounts. These credentials are for local development only.
+The seed password for these accounts is `CohortFlow-Demo-2026!`. These accounts and credentials are only intended for local development.
 
-## Checks and tests
+## Run checks
 
-Run the main checks from the repository root:
+From the repository root:
 
 ```bash
 pnpm lint
@@ -93,21 +109,26 @@ pnpm build
 pnpm test:e2e
 ```
 
-The test suite includes domain tests, API checks for the health and 404 responses, and browser smoke tests for the login and registration pages. GitHub Actions runs the schema checks, lint, typecheck, tests, build and Playwright browser smoke tests. The latest inspected workflow run, [#171](https://github.com/rohitrohilla58/cohortflow-learning-platform/actions/runs/52724188836), passed.
+The current automated tests cover selected domain logic, the API health and not-found responses, and browser smoke checks for the login and registration pages.
 
-## Current limitations
+The GitHub Actions quality workflow completed successfully on the latest documentation commit. It ran Prisma schema validation and client generation, applied the schema for integration checks, and completed linting, typechecking, Vitest, the production build and Playwright browser smoke tests.
 
-This is still a work in progress. A few things are not complete:
+[View the latest successful GitHub Actions run](https://github.com/rohitrohilla58/cohortflow-learning-platform/actions/runs/52724188836).
 
-- Assignment submissions currently support text and external URLs; private file uploads and storage are not implemented.
-- Email verification and password-reset emails use development console previews. A production email provider is not configured.
-- Payments are simulated; the app does not process real payments.
-- Live classes use external meeting links. Video calling is not built into the platform.
-- Rate limiting currently uses a process-local store.
-- Full end-to-end testing of all five roles and the complete learning journey is still pending.
-- The project has not been deployed publicly.
+## What is not finished yet
 
-## More project details
+I have not treated this as production-ready. The following work remains:
+
+- Assignment submissions currently accept text and external URLs. Private file uploads and secure file storage are not implemented.
+- Verification and password-reset emails are shown as development console previews. A production email provider is not configured.
+- The payment flow is simulated; no real payment gateway is connected.
+- Live sessions use external meeting links. There is no built-in video conferencing.
+- Rate limiting uses a process-local store. A shared store is needed before running multiple API instances.
+- The browser tests do not yet cover the complete journey across all five roles, from registration and enrolment through learning, grading and certificate verification.
+- A pnpm lockfile still needs to be generated and committed.
+- The application has not been deployed publicly.
+
+## Project documentation
 
 - [Implementation plan](docs/PLAN.md)
 - [Architecture decisions](docs/DECISIONS.md)
