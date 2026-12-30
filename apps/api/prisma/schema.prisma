@@ -94,6 +94,9 @@ model User {
   quizAttempts QuizAttempt[]
   posts Post[]
   comments Comment[]
+  reactions Reaction[]
+  follows Follow[]
+  reports Report[] @relation("ReportReporter")
   announcements Announcement[]
   notifications Notification[]
   preference Preference?
@@ -408,6 +411,9 @@ model Post {
   cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
   author User @relation(fields: [authorId], references: [id])
   comments Comment[]
+  reactions Reaction[]
+  follows Follow[]
+  reports Report[]
   @@index([cohortId, createdAt])
 }
 
@@ -416,6 +422,7 @@ model Comment {
   postId String @db.Uuid
   authorId String @db.Uuid
   body String
+  isAccepted Boolean @default(false)
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
   author User @relation(fields: [authorId], references: [id])
@@ -431,6 +438,40 @@ model Announcement {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
   author User @relation(fields: [authorId], references: [id])
+}
+
+
+model Reaction {
+  id String @id @default(uuid()) @db.Uuid
+  postId String @db.Uuid
+  userId String @db.Uuid
+  kind String @default("LIKE")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([postId, userId, kind])
+}
+
+model Follow {
+  id String @id @default(uuid()) @db.Uuid
+  postId String @db.Uuid
+  userId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([postId, userId])
+}
+
+model Report {
+  id String @id @default(uuid()) @db.Uuid
+  postId String @db.Uuid
+  reporterId String @db.Uuid
+  reason String
+  status String @default("OPEN")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reporter User @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  @@index([status, createdAt])
 }
 
 model Notification {
