@@ -7,6 +7,34 @@ import { makeSlug } from '../domain/slug.js';
 
 const router = Router();
 
+
+router.get('/mine/list', requireAuth, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
+  try {
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role);
+    const courses = await prisma.course.findMany({
+      where: isAdmin ? { deletedAt: null } : { deletedAt: null, OR: [{ authorId: request.auth!.id }, { instructorId: request.auth!.id }] },
+      include: { category: true, cohorts: { orderBy: { startsAt: 'desc' }, take: 5 } },
+      orderBy: { updatedAt: 'desc' },
+    });
+    response.status(200).json({ data: { courses } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/pending/list', requireAuth, requireRoles('ADMINISTRATOR', 'SUPER_ADMIN'), async (_request, response, next) => {
+  try {
+    const courses = await prisma.course.findMany({
+      where: { status: 'PENDING', deletedAt: null },
+      include: { author: { include: { profile: true } }, instructor: { include: { profile: true } }, category: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    response.status(200).json({ data: { courses } });
+  } catch (error) {
+    next(error);
+  }
+});
+
 const courseInput = z.object({
   title: z.string().trim().min(4).max(140),
   shortDescription: z.string().trim().min(20).max(240),
