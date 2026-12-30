@@ -18,6 +18,7 @@
 - Certificates: configurable course completion thresholds, enrolment completion, PDF generation and public verification.
 - Administration: analytics, user status management, course review, moderation, support queue, settings/audit APIs.
 - Support: user ticket creation/tracking and administrator ticket status updates.
+- Testing: Vitest unit/domain coverage, Supertest HTTP integration checks for health/404 responses, and Playwright smoke tests for public login/registration pages.
 - Documentation: README, plan, decisions, progress, tech-stack references, API route index, OpenAPI 3.1 subset and beginner-friendly interview guide.
 
 ## Verification ledger
@@ -44,7 +45,7 @@
 - Rate limiting is process-local and needs a shared store for multi-instance deployment.
 - OpenAPI is a documented subset; not every route is fully described yet.
 - No deployment has been performed.
-- GitHub Actions must be rerun and inspected before claiming the finish line is met.
+- The latest GitHub Actions quality workflow is green (run 52723633109), but Playwright smoke tests are not yet wired into CI and full browser journeys remain unverified.
 
 ## Execution constraints
 
