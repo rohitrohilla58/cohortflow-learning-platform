@@ -54,11 +54,24 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
 
   const navigation = menus[user.role];
   const navigationLinks: Record<string, string> = user.role === 'STUDENT'
-    ? { 'My courses': '/dashboard/courses', 'Live classes': '/dashboard/live-classes', Assignments: '/dashboard/assignments' }
+    ? {
+        'My courses': '/dashboard/courses',
+        'Live classes': '/dashboard/live-classes',
+        Assignments: '/dashboard/assignments',
+        Quizzes: '/dashboard/quizzes',
+        Community: '/dashboard/community',
+        Notifications: '/dashboard/notifications',
+      }
     : user.role === 'INSTRUCTOR'
-      ? { 'Course builder': '/instructor/courses/new', Cohorts: '/instructor/cohorts/new', Sessions: '/instructor/sessions/new', Assignments: '/instructor/assignments/new' }
+      ? {
+          'Course builder': '/instructor/courses/new',
+          Cohorts: '/instructor/cohorts/new',
+          Sessions: '/instructor/sessions/new',
+          Assignments: '/instructor/assignments/new',
+          Quizzes: '/instructor/quizzes/new',
+        }
       : user.role === 'ADMINISTRATOR' || user.role === 'SUPER_ADMIN'
-        ? { Courses: '/admin/courses', Users: '/admin/users', 'Audit logs': '/admin/audit-logs' }
+        ? { Courses: '/admin/courses', Reports: '/admin/reports' }
         : { 'Assigned cohorts': '/mentor', 'Project reviews': '/mentor' };
   return (
     <div className="min-h-screen bg-[#f7f8fc] lg:flex">
