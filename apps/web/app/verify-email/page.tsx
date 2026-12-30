@@ -18,7 +18,7 @@ function VerifyEmailContent() {
       setMessage('This verification link is incomplete.');
       return;
     }
-    fetch(API_BASE_URL + '/api/v1/auth/verify-email?token=' + encodeURIComponent(token), { credentials: 'include' })
+    fetch(`${API_BASE_URL}/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`, { credentials: 'include' })
       .then(async (response) => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload?.error?.message ?? 'Verification failed.');
