@@ -78,7 +78,7 @@ The project is a portfolio demo. The simulated provider exercises pending/succes
 
 1. apps/web/app/page.tsx — public landing page.
 2. apps/web/app/courses/[slug]/page.tsx — course details and enrolment.
-3. apps/api/src/server.ts — middleware and route registration.
+3. apps/api/src/app.ts — Express middleware and route registration; apps/api/src/server.ts starts the listener.
 4. apps/api/src/middleware/auth.ts — session, CSRF and role enforcement.
 5. apps/api/src/routes/cohorts.ts — enrolment transaction.
 6. apps/api/src/routes/assignments.ts — submissions and grading.
@@ -104,7 +104,11 @@ The project is a portfolio demo. The simulated provider exercises pending/succes
 
 **What would you improve before production?** Complete private file storage and virus scanning, add a shared rate-limit store, integrate transactional email, expand test coverage, run a security review, create a lockfile, use reviewed database migrations, configure monitoring/backups and deploy to a managed host.
 
-## 8. Honest implementation limitations
+## 8. Tests and verification
+
+The CI workflow validates/generates Prisma, applies the schema to temporary PostgreSQL, runs Biome lint, TypeScript checks, Vitest, production builds and Playwright Chromium smoke tests. Supertest checks the API health response and consistent 404 contract. The browser smoke tests verify the registration and login pages render accessible forms. The complete cross-role path from registration through enrolment, grading and certificate verification still needs a dedicated seeded end-to-end scenario.
+
+## 9. Honest implementation limitations
 
 - The app has not been deployed; no hosting account was connected.
 - A pnpm lockfile still needs to be generated and committed.
