@@ -53,15 +53,13 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
   if (!user) return <div className="grid min-h-screen place-items-center text-sm text-slate-500">Loading your learning space…</div>;
 
   const navigation = menus[user.role];
-  const navigationLinks: Record<string, string> = {
-    'Course builder': '/instructor/courses/new',
-    Courses: '/courses',
-    'My courses': '/courses',
-    'Assigned cohorts': '/mentor',
-    'Project reviews': '/mentor',
-    Users: '/admin',
-    'Audit logs': '/admin',
-  };
+  const navigationLinks: Record<string, string> = user.role === 'STUDENT'
+    ? { 'My courses': '/dashboard/courses', 'Live classes': '/dashboard/live-classes', Assignments: '/dashboard/assignments' }
+    : user.role === 'INSTRUCTOR'
+      ? { 'Course builder': '/instructor/courses/new', Cohorts: '/instructor/cohorts/new', Sessions: '/instructor/sessions/new', Assignments: '/instructor/assignments/new' }
+      : user.role === 'ADMINISTRATOR' || user.role === 'SUPER_ADMIN'
+        ? { Courses: '/admin/courses', Users: '/admin/users', 'Audit logs': '/admin/audit-logs' }
+        : { 'Assigned cohorts': '/mentor', 'Project reviews': '/mentor' };
   return (
     <div className="min-h-screen bg-[#f7f8fc] lg:flex">
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-5 lg:flex lg:flex-col">
