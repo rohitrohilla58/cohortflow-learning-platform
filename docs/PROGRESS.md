@@ -25,10 +25,10 @@
 | Check | Status | Evidence |
 |---|---|---|
 | GitHub repository access | Verified | Exact repository and main branch used. |
-| Prisma schema push/generation | Passed on earlier schema | CI run 52715863458; revalidate after latest completionRules changes. |
-| Lint | Fixes applied; rerun pending | Run 52722426282 still reported 7 lint diagnostics from the preceding source snapshot; explicit button types, effect dependencies, list keys, semantic markup and remaining route assertions have since been corrected. A fresh run is required to verify the result. |
-| Latest lint/typecheck/test/build | Not yet verified | A fresh complete CI run is still required. |
-| Core enrolment domain tests | Present | Vitest domain tests committed. |
+| Prisma schema validation/generation/push | Passed | GitHub Actions run 52723633109 against the latest schema. |
+| Lint | Passed | GitHub Actions run 52723633109. |
+| Latest lint/typecheck/test/build | Passed | GitHub Actions run 52723633109: dependency install, Prisma validation/generation, schema setup, lint, TypeScript typecheck, Vitest tests and Next.js/API production build all succeeded. |
+| Automated tests | Passed | GitHub Actions run 52723633109 executed the current Vitest suite successfully. Full browser journey tests remain outstanding. |
 | Quiz scoring tests | Present | Exact single/multiple-answer tests committed. |
 | Full browser journeys | Not yet verified | Fresh clone and seeded browser run still required. |
 | Deployment | Not deployed | No hosting account or deployment permission was used. |
