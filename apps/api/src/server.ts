@@ -11,6 +11,9 @@ import { cohortsRouter } from './routes/cohorts.js';
 import { paymentsRouter } from './routes/payments.js';
 import { sessionsRouter } from './routes/sessions.js';
 import { assignmentsRouter } from './routes/assignments.js';
+import { quizzesRouter } from './routes/quizzes.js';
+import { communityRouter } from './routes/community.js';
+import { notificationsRouter } from './routes/notifications.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -36,6 +39,9 @@ app.use('/api/v1/cohorts', cohortsRouter);
 app.use('/api/v1/payments', paymentsRouter);
 app.use('/api/v1/sessions', sessionsRouter);
 app.use('/api/v1/assignments', assignmentsRouter);
+app.use('/api/v1/quizzes', quizzesRouter);
+app.use('/api/v1/community', communityRouter);
+app.use('/api/v1/notifications', notificationsRouter);
 
 app.use((_request, response) => {
   response.status(404).json({ error: { code: 'NOT_FOUND', message: 'The requested resource was not found.' } });
