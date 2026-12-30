@@ -20,6 +20,7 @@ Research checked on 2026-12-30. Version ranges are pinned by major/minor in pack
 | Argon2 | node-argon2 0.44.x | https://github.com/ranisalt/node-argon2 — Argon2id password hashing. |
 | pdf-lib | 1.17.x | https://pdf-lib.js.org/docs/api/classes/pdfdocument — server-side certificate PDF generation. |
 | Vitest | 4.x | https://vitest.dev/guide/ — unit and domain tests. |
+| Supertest | 7.x | https://github.com/ladjs/supertest — HTTP-level Express integration tests. |
 | Playwright | 1.x | https://playwright.dev/docs/intro — browser end-to-end tests. |
 | Docker Compose | v2 | https://docs.docker.com/compose/ — local PostgreSQL orchestration. |
 | GitHub Actions | hosted workflow | https://docs.github.com/en/actions — CI quality gate. |
