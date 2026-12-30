@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
@@ -9,7 +10,7 @@ router.get('/cohorts/:cohortId', requireAuth, requireRoles('STUDENT'), async (re
   try {
     const userId = request.auth?.id ?? '';
     const enrolment = await prisma.enrolment.findFirst({
-      where: { cohortId: request.params.cohortId, studentId: userId, status: { in: ['CONFIRMED', 'COMPLETED'] } },
+      where: { cohortId: routeParam(request.params.cohortId), studentId: userId, status: { in: ['CONFIRMED', 'COMPLETED'] } },
       include: { cohort: { include: { course: true } } },
     });
     if (!enrolment) {
@@ -55,7 +56,7 @@ router.post('/lessons/:lessonId/complete', requireAuth, requireCsrf, requireRole
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Provide the cohort and completion state.' } });
       return;
     }
-    const lesson = await prisma.lesson.findUnique({ where: { id: request.params.lessonId }, include: { module: true } });
+    const lesson = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.lessonId) }, include: { module: true } });
     if (!lesson) {
       response.status(404).json({ error: { code: 'LESSON_NOT_FOUND', message: 'Lesson not found.' } });
       return;
@@ -84,7 +85,7 @@ router.post('/lessons/:lessonId/viewed', requireAuth, requireCsrf, requireRoles(
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Provide the cohort ID.' } });
       return;
     }
-    const lesson = await prisma.lesson.findUnique({ where: { id: request.params.lessonId }, include: { module: true } });
+    const lesson = await prisma.lesson.findUnique({ where: { id: routeParam(request.params.lessonId) }, include: { module: true } });
     const enrolment = lesson ? await prisma.enrolment.findFirst({
       where: { cohortId: parsed.data.cohortId, studentId: userId, status: { in: ['CONFIRMED', 'COMPLETED'] }, cohort: { courseId: lesson.module.courseId } },
     }) : null;
