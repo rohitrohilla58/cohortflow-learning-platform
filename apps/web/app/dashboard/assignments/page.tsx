@@ -17,7 +17,7 @@ export default function StudentAssignmentsPage() {
         const result = await apiRequest<{ enrolments: { cohort: Cohort }[] }>('/api/v1/cohorts/mine/list');
         const cohorts = result.data?.enrolments.map((item) => item.cohort) ?? [];
         const responses = await Promise.all(cohorts.map((cohort) => apiRequest<{ assignments: Assignment[] }>('/api/v1/assignments/cohorts/' + cohort.id)));
-        setItems(responses.flatMap((response, index) => (response.data?.assignments ?? []).map((assignment) => ({ assignment, cohort: cohorts[index] }))));
+        setItems(responses.flatMap((response, index) => { const cohort = cohorts[index]; return cohort ? (response.data?.assignments ?? []).map((assignment) => ({ assignment, cohort })) : []; }));
       } catch (err) { setError(err instanceof Error ? err.message : 'Unable to load assignments.'); }
       finally { setLoading(false); }
     }
