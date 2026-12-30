@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.0.0",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @cohortflow/web --filter @cohortflow/api dev",
     "build": "pnpm -r build",
-    "lint": "biome check .",
+    "lint": "biome lint .",
     "format": "biome format --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
