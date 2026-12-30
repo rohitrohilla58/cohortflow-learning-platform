@@ -146,7 +146,7 @@ router.post('/:id/enrol', requireAuth, requireCsrf, requireRoles('STUDENT'), asy
             COHORT_FULL: 'This cohort has reached its capacity.',
             ALREADY_ENROLLED: 'You are already enrolled in this cohort.',
           };
-          const errorCode = result.error ?? 'COHORT_NOT_OPEN';
+          const errorCode: keyof typeof messages = result.error && result.error in messages ? result.error as keyof typeof messages : 'COHORT_NOT_OPEN';
           response.status(errorCode === 'COHORT_NOT_FOUND' ? 404 : 409).json({ error: { code: errorCode, message: messages[errorCode] ?? 'Enrolment is unavailable.' } });
           return;
         }
