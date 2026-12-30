@@ -6,15 +6,66 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserRole { STUDENT INSTRUCTOR MENTOR ADMINISTRATOR SUPER_ADMIN }
-enum AccountStatus { ACTIVE PENDING_VERIFICATION SUSPENDED DEACTIVATED }
-enum CourseStatus { DRAFT PENDING PUBLISHED REJECTED ARCHIVED }
-enum CohortStatus { DRAFT ENROLLING ACTIVE COMPLETED CANCELLED }
-enum EnrolmentStatus { PENDING CONFIRMED CANCELLED COMPLETED REJECTED }
-enum SubmissionStatus { DRAFT SUBMITTED UNDER_REVIEW EVALUATED RESUBMISSION_REQUESTED LATE }
-enum PaymentStatus { PENDING SUCCESS FAILED CANCELLED REFUNDED }
-enum SessionStatus { SCHEDULED LIVE COMPLETED CANCELLED RESCHEDULED }
-enum TokenType { EMAIL_VERIFICATION PASSWORD_RESET }
+enum UserRole {
+  STUDENT
+  INSTRUCTOR
+  MENTOR
+  ADMINISTRATOR
+  SUPER_ADMIN
+}
+enum AccountStatus {
+  ACTIVE
+  PENDING_VERIFICATION
+  SUSPENDED
+  DEACTIVATED
+}
+enum CourseStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+enum CohortStatus {
+  DRAFT
+  ENROLLING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+enum EnrolmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REJECTED
+}
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  EVALUATED
+  RESUBMISSION_REQUESTED
+  LATE
+}
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+enum SessionStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+enum TokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
 
 model User {
   id String @id @default(uuid()) @db.Uuid
@@ -127,6 +178,8 @@ model Course {
   cohorts Cohort[]
   assignments Assignment[]
   quizzes Quiz[]
+  assignments Assignment[]
+  quizzes Quiz[]
   reviews Review[]
   certificates Certificate[]
   @@index([status, publishedAt])
@@ -189,6 +242,7 @@ model Cohort {
   enrolments Enrolment[]
   sessions LiveSession[]
   assignments Assignment[]
+  quizzes Quiz[]
   quizzes Quiz[]
   posts Post[]
   announcements Announcement[]
