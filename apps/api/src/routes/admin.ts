@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
-import type { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
 
@@ -100,13 +99,14 @@ router.get('/settings', requireAuth, requireRoles('SUPER_ADMIN'), async (_reques
 router.put('/settings/:key', requireAuth, requireCsrf, requireRoles('SUPER_ADMIN'), async (request, response, next) => {
   try {
     const parsed = z.object({ value: z.unknown() }).safeParse(request.body);
-    if (!parsed.success || !/^[a-zA-Z0-9._-]{2,100}$/.test(routeParam(request.params.key))) {
+    if (!parsed.success || parsed.data.value === undefined || parsed.data.value === null || !/^[a-zA-Z0-9._-]{2,100}$/.test(routeParam(request.params.key))) {
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid setting key or value.' } });
       return;
     }
+    const jsonValue = JSON.parse(JSON.stringify(parsed.data.value)) as never;
     const setting = await prisma.setting.upsert({
       where: { key: routeParam(request.params.key) },
-      update: { value: parsed.data.value as Prisma.InputJsonValue },
+      update: { value: jsonValue },
       create: { key: routeParam(request.params.key), value: parsed.data.value as Prisma.InputJsonValue },
     });
     await prisma.auditLog.create({ data: { actorId: request.auth?.id ?? '', action: 'SETTING_UPDATED', entityType: 'Setting', entityId: setting.id, metadata: { key: setting.key } } });
