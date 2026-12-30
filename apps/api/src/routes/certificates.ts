@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
@@ -28,12 +29,12 @@ router.post('/enrolments/:enrolmentId/check', requireAuth, requireCsrf, requireR
   try {
     const userId = request.auth?.id ?? '';
     const enrolment = await prisma.enrolment.findUnique({
-      where: { id: request.params.enrolmentId },
+      where: { id: routeParam(request.params.enrolmentId) },
       include: {
         cohort: {
           include: {
             course: { include: { modules: { include: { lessons: true } } } },
-            liveSessions: true,
+            sessions: true,
             assignments: true,
             quizzes: { include: { questions: true } },
           },
@@ -52,7 +53,7 @@ router.post('/enrolments/:enrolmentId/check', requireAuth, requireCsrf, requireR
       : 0;
     const lessonPercent = lessonIds.length ? completedLessons / lessonIds.length * 100 : 0;
 
-    const sessionIds = enrolment.cohort.liveSessions.map((session) => session.id);
+    const sessionIds = enrolment.cohort.sessions.map((session) => session.id);
     const attendedSessions = sessionIds.length
       ? await prisma.attendance.count({ where: { studentId: userId, sessionId: { in: sessionIds }, attended: true } })
       : 0;
@@ -106,7 +107,7 @@ router.post('/enrolments/:enrolmentId/check', requireAuth, requireCsrf, requireR
 router.get('/verify/:verificationId', async (request, response, next) => {
   try {
     const certificate = await prisma.certificate.findUnique({
-      where: { verificationId: request.params.verificationId },
+      where: { verificationId: routeParam(request.params.verificationId) },
       include: { student: { include: { profile: { select: { fullName: true } } } }, course: { select: { title: true } } },
     });
     if (!certificate) {
@@ -127,7 +128,7 @@ router.get('/:certificateId/pdf', requireAuth, async (request, response, next) =
   try {
     const userId = request.auth?.id ?? '';
     const certificate = await prisma.certificate.findUnique({
-      where: { id: request.params.certificateId },
+      where: { id: routeParam(request.params.certificateId) },
       include: { student: { include: { profile: { select: { fullName: true } } } }, course: { select: { title: true } }, cohort: { select: { name: true } } },
     });
     if (!certificate || (certificate.studentId !== userId && !['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT'))) {
