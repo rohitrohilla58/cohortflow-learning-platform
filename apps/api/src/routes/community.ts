@@ -16,7 +16,7 @@ async function canAccess(cohortId: string, userId: string, role: string) {
 
 router.get('/cohorts/:cohortId', requireAuth, async (request, response, next) => {
   try {
-    if (!await canAccess(request.params.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!await canAccess(request.params.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'Community access is limited to cohort members.' } });
       return;
     }
@@ -25,8 +25,8 @@ router.get('/cohorts/:cohortId', requireAuth, async (request, response, next) =>
       include: {
         author: { include: { profile: { select: { fullName: true, avatarUrl: true } } } },
         comments: { orderBy: { createdAt: 'asc' }, include: { author: { include: { profile: { select: { fullName: true } } } } } },
-        reactions: { where: { userId: request.auth!.id }, select: { id: true } },
-        follows: { where: { userId: request.auth!.id }, select: { id: true } },
+        reactions: { where: { userId: request.auth?.id ?? '' }, select: { id: true } },
+        follows: { where: { userId: request.auth?.id ?? '' }, select: { id: true } },
         _count: { select: { reactions: true, comments: true, follows: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -47,13 +47,13 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, async (request, resp
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Add a title and message.', details: parsed.error.flatten() } });
       return;
     }
-    if (!await canAccess(request.params.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!await canAccess(request.params.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You are not a member of this cohort.' } });
       return;
     }
-    const post = await prisma.post.create({ data: { cohortId: request.params.cohortId, authorId: request.auth!.id, ...parsed.data } });
+    const post = await prisma.post.create({ data: { cohortId: request.params.cohortId, authorId: request.auth?.id ?? '', ...parsed.data } });
     const cohort = await prisma.cohort.findUnique({ where: { id: post.cohortId } });
-    if (cohort && cohort.instructorId !== request.auth!.id) {
+    if (cohort && cohort.instructorId !== request.auth?.id ?? '') {
       await createInAppNotification({
         userId: cohort.instructorId,
         type: 'COMMUNITY_POST',
@@ -75,12 +75,12 @@ router.post('/:postId/comments', requireAuth, requireCsrf, async (request, respo
       return;
     }
     const post = await prisma.post.findUnique({ where: { id: request.params.postId } });
-    if (!post || !await canAccess(post.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!post || !await canAccess(post.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(404).json({ error: { code: 'POST_NOT_FOUND', message: 'Discussion not found.' } });
       return;
     }
-    const comment = await prisma.comment.create({ data: { postId: post.id, authorId: request.auth!.id, body: parsed.data.body } });
-    if (post.authorId !== request.auth!.id) {
+    const comment = await prisma.comment.create({ data: { postId: post.id, authorId: request.auth?.id ?? '', body: parsed.data.body } });
+    if (post.authorId !== request.auth?.id ?? '') {
       await createInAppNotification({
         userId: post.authorId,
         type: 'DISCUSSION_REPLY',
@@ -97,16 +97,16 @@ router.post('/:postId/comments', requireAuth, requireCsrf, async (request, respo
 router.post('/:postId/react', requireAuth, requireCsrf, async (request, response, next) => {
   try {
     const post = await prisma.post.findUnique({ where: { id: request.params.postId } });
-    if (!post || !await canAccess(post.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!post || !await canAccess(post.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(404).json({ error: { code: 'POST_NOT_FOUND', message: 'Discussion not found.' } });
       return;
     }
-    const existing = await prisma.reaction.findUnique({ where: { postId_userId_kind: { postId: post.id, userId: request.auth!.id, kind: 'LIKE' } } });
+    const existing = await prisma.reaction.findUnique({ where: { postId_userId_kind: { postId: post.id, userId: request.auth?.id ?? '', kind: 'LIKE' } } });
     if (existing) {
       await prisma.reaction.delete({ where: { id: existing.id } });
       response.status(200).json({ data: { reacted: false } });
     } else {
-      await prisma.reaction.create({ data: { postId: post.id, userId: request.auth!.id, kind: 'LIKE' } });
+      await prisma.reaction.create({ data: { postId: post.id, userId: request.auth?.id ?? '', kind: 'LIKE' } });
       response.status(201).json({ data: { reacted: true } });
     }
   } catch (error) { next(error); }
@@ -115,16 +115,16 @@ router.post('/:postId/react', requireAuth, requireCsrf, async (request, response
 router.post('/:postId/follow', requireAuth, requireCsrf, async (request, response, next) => {
   try {
     const post = await prisma.post.findUnique({ where: { id: request.params.postId } });
-    if (!post || !await canAccess(post.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!post || !await canAccess(post.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(404).json({ error: { code: 'POST_NOT_FOUND', message: 'Discussion not found.' } });
       return;
     }
-    const existing = await prisma.follow.findUnique({ where: { postId_userId: { postId: post.id, userId: request.auth!.id } } });
+    const existing = await prisma.follow.findUnique({ where: { postId_userId: { postId: post.id, userId: request.auth?.id ?? '' } } });
     if (existing) {
       await prisma.follow.delete({ where: { id: existing.id } });
       response.status(200).json({ data: { following: false } });
     } else {
-      await prisma.follow.create({ data: { postId: post.id, userId: request.auth!.id } });
+      await prisma.follow.create({ data: { postId: post.id, userId: request.auth?.id ?? '' } });
       response.status(201).json({ data: { following: true } });
     }
   } catch (error) { next(error); }
@@ -138,11 +138,11 @@ router.post('/:postId/report', requireAuth, requireCsrf, async (request, respons
       return;
     }
     const post = await prisma.post.findUnique({ where: { id: request.params.postId } });
-    if (!post || !await canAccess(post.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!post || !await canAccess(post.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(404).json({ error: { code: 'POST_NOT_FOUND', message: 'Discussion not found.' } });
       return;
     }
-    const report = await prisma.report.create({ data: { postId: post.id, reporterId: request.auth!.id, reason: parsed.data.reason } });
+    const report = await prisma.report.create({ data: { postId: post.id, reporterId: request.auth?.id ?? '', reason: parsed.data.reason } });
     response.status(201).json({ data: { report }, message: 'Report sent to moderation.' });
   } catch (error) { next(error); }
 });
@@ -151,7 +151,7 @@ router.post('/:postId/comments/:commentId/accept', requireAuth, requireCsrf, req
   try {
     const post = await prisma.post.findUnique({ where: { id: request.params.postId } });
     const comment = await prisma.comment.findFirst({ where: { id: request.params.commentId, postId: request.params.postId } });
-    if (!post || !comment || !await canAccess(post.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!post || !comment || !await canAccess(post.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(404).json({ error: { code: 'COMMENT_NOT_FOUND', message: 'Comment not found or access denied.' } });
       return;
     }
