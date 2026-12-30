@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { API_BASE_URL, apiRequest } from '../lib/api';
+import { apiRequest } from '../lib/api';
 
 type DashboardUser = {
   id: string;
