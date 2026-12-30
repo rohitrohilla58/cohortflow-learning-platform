@@ -165,6 +165,7 @@ model Course {
   description String
   outcomes String[] @default([])
   prerequisites String[] @default([])
+  completionRules Json?
   difficulty String @default("BEGINNER")
   thumbnailUrl String?
   pricePaise Int @default(0)
