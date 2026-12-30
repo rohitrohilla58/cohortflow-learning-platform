@@ -38,7 +38,7 @@ export default function NewCoursePage() {
       const id = result.data?.course.id;
       if (id) {
         const modules = curriculum.split('\n').map((line) => {
-          const [moduleTitle, lessonsText = ''] = line.split('|');
+          const [moduleTitle = '', lessonsText = ''] = line.split('|');
           return {
             title: moduleTitle.trim(),
             lessons: lessonsText.split(';').map((lesson) => lesson.trim()).filter(Boolean).map((lesson, index) => ({
