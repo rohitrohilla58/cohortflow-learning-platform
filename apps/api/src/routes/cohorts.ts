@@ -52,8 +52,8 @@ router.post('/', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTR
       response.status(404).json({ error: { code: 'COURSE_UNAVAILABLE', message: 'Only published courses can have cohorts.' } });
       return;
     }
-    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role);
-    if (!isAdmin && course.authorId !== request.auth!.id && course.instructorId !== request.auth!.id) {
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
+    if (!isAdmin && course.authorId !== request.auth?.id ?? '' && course.instructorId !== request.auth?.id ?? '') {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot create a cohort for this course.' } });
       return;
     }
@@ -67,7 +67,7 @@ router.post('/', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTR
         endsAt,
         enrolmentEndsAt,
         capacity: parsed.data.capacity,
-        instructorId: isAdmin ? course.instructorId ?? request.auth!.id : request.auth!.id,
+        instructorId: isAdmin ? course.instructorId ?? request.auth?.id ?? '' : request.auth?.id ?? '',
         status: 'ENROLLING',
       },
     });
@@ -110,7 +110,7 @@ router.post('/:id/enrol', requireAuth, requireCsrf, requireRoles('STUDENT'), asy
           const cohort = await tx.cohort.findUnique({ where: { id: request.params.id }, include: { course: true } });
           if (!cohort || cohort.course.status !== 'PUBLISHED' || cohort.course.deletedAt) return { error: 'COHORT_NOT_FOUND' as const };
           const existing = await tx.enrolment.findUnique({
-            where: { cohortId_studentId: { cohortId: cohort.id, studentId: request.auth!.id } },
+            where: { cohortId_studentId: { cohortId: cohort.id, studentId: request.auth?.id ?? '' } },
             include: { payments: true },
           });
           if (existing && ['CONFIRMED', 'PENDING', 'COMPLETED'].includes(existing.status)) return { existing };
@@ -126,12 +126,12 @@ router.post('/:id/enrol', requireAuth, requireCsrf, requireRoles('STUDENT'), asy
           const requiresPayment = cohort.course.pricePaise > 0;
           const enrolment = existing
             ? await tx.enrolment.update({ where: { id: existing.id }, data: { status: requiresPayment ? 'PENDING' : 'CONFIRMED', enrolledAt: new Date(), completedAt: null } })
-            : await tx.enrolment.create({ data: { cohortId: cohort.id, studentId: request.auth!.id, status: requiresPayment ? 'PENDING' : 'CONFIRMED' } });
+            : await tx.enrolment.create({ data: { cohortId: cohort.id, studentId: request.auth?.id ?? '', status: requiresPayment ? 'PENDING' : 'CONFIRMED' } });
           const payment = requiresPayment
             ? await tx.payment.upsert({
                 where: { idempotencyKey: parsed.data.idempotencyKey },
                 update: {},
-                create: { userId: request.auth!.id, enrolmentId: enrolment.id, idempotencyKey: parsed.data.idempotencyKey, amountPaise: cohort.course.pricePaise, currency: cohort.course.currency, provider: 'SIMULATED', status: 'PENDING' },
+                create: { userId: request.auth?.id ?? '', enrolmentId: enrolment.id, idempotencyKey: parsed.data.idempotencyKey, amountPaise: cohort.course.pricePaise, currency: cohort.course.currency, provider: 'SIMULATED', status: 'PENDING' },
               })
             : null;
           return { enrolment, payment, requiresPayment };
@@ -175,7 +175,7 @@ router.post('/:id/enrol', requireAuth, requireCsrf, requireRoles('STUDENT'), asy
 router.get('/mine/list', requireAuth, async (request, response, next) => {
   try {
     const enrolments = await prisma.enrolment.findMany({
-      where: { studentId: request.auth!.id },
+      where: { studentId: request.auth?.id ?? '' },
       include: { cohort: { include: { course: true, instructor: { include: { profile: true } } } }, payments: true },
       orderBy: { enrolledAt: 'desc' },
     });
