@@ -35,7 +35,7 @@ export default function RegisterPage() {
         <label className="grid gap-2 text-sm font-medium text-slate-700">Password<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50" placeholder="At least 12 characters" /><span className="text-xs font-normal text-slate-400">Use at least 12 characters.</span></label>
         {message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-        <button disabled={busy} className="h-12 rounded-xl bg-indigo-600 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">{busy ? 'Creating account…' : 'Create account'}</button>
+        <button type="submit" disabled={busy} className="h-12 rounded-xl bg-indigo-600 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">{busy ? 'Creating account…' : 'Create account'}</button>
       </form>
       <p className="mt-6 text-center text-sm text-slate-500">Already registered? <a href="/login" className="font-semibold text-indigo-600">Sign in</a></p>
     </AuthCard>
