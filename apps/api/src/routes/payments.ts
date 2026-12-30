@@ -17,7 +17,7 @@ router.post('/enrolments/:enrolmentId/simulate', requireAuth, requireCsrf, requi
       where: { id: request.params.enrolmentId },
       include: { payments: { orderBy: { createdAt: 'desc' }, take: 1 } },
     });
-    if (!enrolment || enrolment.studentId !== request.auth!.id) {
+    if (!enrolment || enrolment.studentId !== request.auth?.id ?? '') {
       response.status(404).json({ error: { code: 'ENROLMENT_NOT_FOUND', message: 'Enrolment not found.' } });
       return;
     }
@@ -46,7 +46,7 @@ router.post('/enrolments/:enrolmentId/simulate', requireAuth, requireCsrf, requi
       });
       await tx.auditLog.create({
         data: {
-          actorId: request.auth!.id,
+          actorId: request.auth?.id ?? '',
           action: 'SIMULATED_PAYMENT_' + status,
           entityType: 'Payment',
           entityId: payment.id,
@@ -70,7 +70,7 @@ router.post('/enrolments/:enrolmentId/simulate', requireAuth, requireCsrf, requi
 router.get('/mine', requireAuth, async (request, response, next) => {
   try {
     const payments = await prisma.payment.findMany({
-      where: { userId: request.auth!.id },
+      where: { userId: request.auth?.id ?? '' },
       include: { enrolment: { include: { cohort: { include: { course: true } } } } },
       orderBy: { createdAt: 'desc' },
     });
