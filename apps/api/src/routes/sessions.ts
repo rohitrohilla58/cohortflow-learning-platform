@@ -18,7 +18,7 @@ async function cohortAccess(cohortId: string, userId: string, role: string, mana
 
 router.get('/cohorts/:cohortId', requireAuth, async (request, response, next) => {
   try {
-    if (!await cohortAccess(request.params.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!await cohortAccess(request.params.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You are not a member of this cohort.' } });
       return;
     }
@@ -42,7 +42,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
     }
     const startsAt = new Date(parsed.data.startsAt);
     const endsAt = new Date(parsed.data.endsAt);
-    if (endsAt <= startsAt || !await cohortAccess(request.params.cohortId, request.auth!.id, request.auth!.role, true)) {
+    if (endsAt <= startsAt || !await cohortAccess(request.params.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT', true)) {
       response.status(403).json({ error: { code: 'FORBIDDEN_OR_INVALID_SCHEDULE', message: 'You cannot schedule this session or its dates are invalid.' } });
       return;
     }
@@ -56,7 +56,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
 router.get('/:sessionId/join', requireAuth, async (request, response, next) => {
   try {
     const session = await prisma.liveSession.findUnique({ where: { id: request.params.sessionId } });
-    if (!session || !await cohortAccess(session.cohortId, request.auth!.id, request.auth!.role)) {
+    if (!session || !await cohortAccess(session.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(404).json({ error: { code: 'SESSION_NOT_FOUND', message: 'Session not found or access denied.' } });
       return;
     }
@@ -81,7 +81,7 @@ router.patch('/:sessionId/status', requireAuth, requireCsrf, requireRoles('INSTR
       return;
     }
     const session = await prisma.liveSession.findUnique({ where: { id: request.params.sessionId } });
-    if (!session || !await cohortAccess(session.cohortId, request.auth!.id, request.auth!.role, true)) {
+    if (!session || !await cohortAccess(session.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT', true)) {
       response.status(404).json({ error: { code: 'SESSION_NOT_FOUND', message: 'Session not found or access denied.' } });
       return;
     }
@@ -98,7 +98,7 @@ router.post('/:sessionId/attendance', requireAuth, requireCsrf, requireRoles('IN
       return;
     }
     const session = await prisma.liveSession.findUnique({ where: { id: request.params.sessionId } });
-    if (!session || !await cohortAccess(session.cohortId, request.auth!.id, request.auth!.role, true)) {
+    if (!session || !await cohortAccess(session.cohortId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT', true)) {
       response.status(404).json({ error: { code: 'SESSION_NOT_FOUND', message: 'Session not found or access denied.' } });
       return;
     }
