@@ -26,7 +26,7 @@
 |---|---|---|
 | GitHub repository access | Verified | Exact repository and main branch used. |
 | Prisma schema push/generation | Passed on earlier schema | CI run 52715863458; revalidate after latest completionRules changes. |
-| Lint | Failed on earlier full-stack run | Run 52718385792 found lint findings; fixes committed afterwards. |
+| Lint | Fixes applied; rerun pending | Run 52722426282 still reported 7 lint diagnostics from the preceding source snapshot; explicit button types, effect dependencies, list keys, semantic markup and remaining route assertions have since been corrected. A fresh run is required to verify the result. |
 | Latest lint/typecheck/test/build | Not yet verified | A fresh complete CI run is still required. |
 | Core enrolment domain tests | Present | Vitest domain tests committed. |
 | Quiz scoring tests | Present | Exact single/multiple-answer tests committed. |
