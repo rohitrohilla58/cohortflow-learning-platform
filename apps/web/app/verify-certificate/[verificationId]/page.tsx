@@ -1,0 +1,10 @@
+'use client';
+import { useParams } from 'next/navigation';
+import { useEffect,useState } from 'react';
+import { apiRequest } from '../../../lib/api';
+type Verification={valid:boolean;studentName:string;courseTitle:string;issuedAt:string;verificationId:string};
+export default function VerifyCertificatePage(){
+ const params=useParams<{verificationId:string}>();const [data,setData]=useState<Verification|null>(null);const [error,setError]=useState('');
+ useEffect(()=>{apiRequest<Verification>('/api/v1/certificates/verify/'+encodeURIComponent(params.verificationId)).then(r=>setData(r.data??null)).catch(e=>setError(e instanceof Error?e.message:'Certificate could not be verified.'));},[params.verificationId]);
+ return <main className="grid min-h-screen place-items-center bg-[#f7f8fc] px-5 py-12"><section className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 text-center"><div className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-50 text-2xl text-emerald-700">✓</div><p className="mt-5 text-xs font-bold tracking-[.2em] text-indigo-600">COHORTFLOW VERIFICATION</p><h1 className="mt-3 text-3xl font-semibold">Certificate verification</h1>{data&&<><p className="mt-5 text-sm text-emerald-700">This certificate is valid.</p><h2 className="mt-6 text-xl font-semibold">{data.studentName}</h2><p className="mt-2 text-sm text-slate-600">Successfully completed <strong>{data.courseTitle}</strong></p><p className="mt-4 text-xs text-slate-500">Issued {new Date(data.issuedAt).toLocaleDateString()}</p><p className="mt-2 break-all text-xs text-slate-400">Verification ID: {data.verificationId}</p></>}{error&&<p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}<a href="/" className="mt-7 inline-flex rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white">Back to CohortFlow</a></section></main>;
+}
