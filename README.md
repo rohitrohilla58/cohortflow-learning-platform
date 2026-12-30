@@ -181,13 +181,18 @@ For local schema iteration, use pnpm --filter @cohortflow/api exec prisma db pus
 
 ## Testing and CI
 
-GitHub Actions is configured to install workspace dependencies, validate/generate Prisma, check formatting/lint, typecheck, run tests and build. Inspect the latest workflow run before treating any gate as passed.
+GitHub Actions validates the Prisma schema, generates the client, applies the schema to a temporary PostgreSQL 17 service, then runs lint, TypeScript checks, Vitest and production builds. The latest inspected run (52723633109) completed successfully with all these steps green.
 
-Current verification limitations:
-- The last inspected full-stack workflow run failed during lint. Lint fixes were committed afterward, but a fresh green run has not yet been verified.
+Test coverage currently includes:
+- Vitest unit/domain tests for enrolment eligibility and quiz scoring.
+- Supertest API integration tests for the health endpoint and consistent JSON 404 handling.
+- Playwright browser smoke tests for the registration and login pages. Install Chromium once with `pnpm --filter @cohortflow/web exec playwright install chromium`, then run `pnpm test:e2e`.
+
+Remaining verification and release work:
 - A pnpm lockfile still needs to be generated and committed.
-- Full browser journeys need to be exercised against a fresh clone and seeded database.
-- Automated tests cover selected domain behaviour; comprehensive API integration and Playwright end-to-end coverage remain to be completed.
+- Playwright smoke tests are present but are not yet part of the GitHub Actions workflow; full multi-role browser journeys still need execution against a fresh clone and seeded database.
+- Private file upload/object storage, production email delivery and shared multi-instance rate limiting remain incomplete.
+- No public deployment or real screenshots have been produced.
 
 ## Deployment
 
