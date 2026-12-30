@@ -99,6 +99,62 @@ router.get('/:slug', async (request, response, next) => {
   }
 });
 
+router.post('/:id/modules', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
+  try {
+    const parsed = z.object({
+      title: z.string().trim().min(3).max(160),
+      description: z.string().max(2000).optional(),
+      position: z.number().int().min(1).optional(),
+    }).safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Provide a valid module title.' } });
+      return;
+    }
+    const course = await prisma.course.findUnique({ where: { id: request.params.id } });
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? '');
+    if (!course || course.deletedAt || (!isAdmin && course.authorId !== (request.auth?.id ?? '') && course.instructorId !== (request.auth?.id ?? ''))) {
+      response.status(404).json({ error: { code: 'COURSE_NOT_FOUND', message: 'Course not found or access denied.' } });
+      return;
+    }
+    const position = parsed.data.position ?? (await prisma.courseModule.count({ where: { courseId: course.id } })) + 1;
+    const module = await prisma.courseModule.create({
+      data: { courseId: course.id, title: parsed.data.title, description: parsed.data.description, position },
+    });
+    response.status(201).json({ data: { module }, message: 'Course module created.' });
+  } catch (error) { next(error); }
+});
+
+router.post('/modules/:moduleId/lessons', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
+  try {
+    const parsed = z.object({
+      title: z.string().trim().min(3).max(160),
+      summary: z.string().max(500).optional(),
+      content: z.string().max(20000).optional(),
+      videoUrl: z.url().optional(),
+      resources: z.array(z.object({ label: z.string().max(160), url: z.url() })).max(20).optional(),
+      codeSample: z.string().max(20000).optional(),
+      durationMin: z.number().int().min(1).max(600).default(10),
+      position: z.number().int().min(1).optional(),
+      isPreview: z.boolean().default(false),
+    }).safeParse(request.body);
+    if (!parsed.success) {
+      response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Review lesson details.', details: parsed.error.flatten() } });
+      return;
+    }
+    const module = await prisma.courseModule.findUnique({ where: { id: request.params.moduleId }, include: { course: true } });
+    const isAdmin = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? '');
+    if (!module || (!isAdmin && module.course.authorId !== (request.auth?.id ?? '') && module.course.instructorId !== (request.auth?.id ?? ''))) {
+      response.status(404).json({ error: { code: 'MODULE_NOT_FOUND', message: 'Module not found or access denied.' } });
+      return;
+    }
+    const position = parsed.data.position ?? (await prisma.lesson.count({ where: { moduleId: module.id } })) + 1;
+    const lesson = await prisma.lesson.create({
+      data: { ...parsed.data, moduleId: module.id, position },
+    });
+    response.status(201).json({ data: { lesson }, message: 'Lesson created.' });
+  } catch (error) { next(error); }
+});
+
 router.post('/', requireAuth, requireCsrf, requireRoles('INSTRUCTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
   try {
     const parsed = courseInput.safeParse(request.body);
