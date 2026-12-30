@@ -162,7 +162,7 @@ Never commit .env or real credentials.
 
 ## Local demo accounts
 
-The seed script creates fictional accounts for local development only. The seed password is CohortFlow-Demo-2026! Use the seeded emails printed by the seed script or inspect apps/api/prisma/seed.ts. Never reuse these credentials in production or expose them on a public deployment.
+The seed script creates these fictional local-only accounts: admin@cohortflow.local (Administrator), superadmin@cohortflow.local (Super Admin), instructor@cohortflow.local (Instructor) and student@cohortflow.local (Student). The local seed password for all four is CohortFlow-Demo-2026!. Never reuse these credentials in production or expose them on a public deployment.
 
 ## Useful commands
 
