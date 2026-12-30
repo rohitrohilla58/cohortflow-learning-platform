@@ -23,10 +23,10 @@ async function canManageAssignment(assignmentId: string, userId: string, role: s
 router.get('/cohorts/:cohortId', requireAuth, async (request, response, next) => {
   try {
     const cohort = await prisma.cohort.findUnique({ where: { id: request.params.cohortId } });
-    const staff = await prisma.cohortStaff.findFirst({ where: { cohortId: request.params.cohortId, userId: request.auth!.id } });
-    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: request.params.cohortId, studentId: request.auth!.id, status: { in: ['CONFIRMED', 'COMPLETED'] } } });
-    const privileged = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role);
-    if (!cohort || (!enrolment && !staff && cohort.instructorId !== request.auth!.id && !privileged)) {
+    const staff = await prisma.cohortStaff.findFirst({ where: { cohortId: request.params.cohortId, userId: request.auth?.id ?? '' } });
+    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: request.params.cohortId, studentId: request.auth?.id ?? '', status: { in: ['CONFIRMED', 'COMPLETED'] } } });
+    const privileged = ['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT');
+    if (!cohort || (!enrolment && !staff && cohort.instructorId !== request.auth?.id ?? '' && !privileged)) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot access this cohort.' } });
       return;
     }
@@ -58,7 +58,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
       response.status(404).json({ error: { code: 'COHORT_NOT_FOUND', message: 'Cohort or course not found.' } });
       return;
     }
-    if (!await canManageCohort(cohort.id, request.auth!.id, request.auth!.role)) {
+    if (!await canManageCohort(cohort.id, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot create assignments for this cohort.' } });
       return;
     }
@@ -66,7 +66,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
       data: {
         courseId: cohort.courseId,
         cohortId: cohort.id,
-        creatorId: request.auth!.id,
+        creatorId: request.auth?.id ?? '',
         title: parsed.data.title,
         instructions: parsed.data.instructions,
         dueAt: new Date(parsed.data.dueAt),
@@ -93,7 +93,7 @@ router.post('/:assignmentId/submissions', requireAuth, requireCsrf, requireRoles
       response.status(404).json({ error: { code: 'ASSIGNMENT_NOT_FOUND', message: 'Assignment not found.' } });
       return;
     }
-    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: assignment.cohortId, studentId: request.auth!.id, status: { in: ['CONFIRMED', 'COMPLETED'] } } });
+    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: assignment.cohortId, studentId: request.auth?.id ?? '', status: { in: ['CONFIRMED', 'COMPLETED'] } } });
     if (!enrolment) {
       response.status(403).json({ error: { code: 'NOT_ENROLLED', message: 'You must be enrolled to submit this assignment.' } });
       return;
@@ -104,7 +104,7 @@ router.post('/:assignmentId/submissions', requireAuth, requireCsrf, requireRoles
       return;
     }
     const existing = await prisma.submission.findUnique({
-      where: { assignmentId_studentId: { assignmentId: assignment.id, studentId: request.auth!.id } },
+      where: { assignmentId_studentId: { assignmentId: assignment.id, studentId: request.auth?.id ?? '' } },
     });
     if (existing && !['RESUBMISSION_REQUESTED', 'DRAFT'].includes(existing.status)) {
       response.status(409).json({ error: { code: 'SUBMISSION_LOCKED', message: 'This submission can only be changed after an instructor requests resubmission.' } });
@@ -118,7 +118,7 @@ router.post('/:assignmentId/submissions', requireAuth, requireCsrf, requireRoles
             data: { textContent: parsed.data.textContent, externalUrl: parsed.data.externalUrl, status: isLate ? 'LATE' : 'SUBMITTED', submittedAt: new Date() },
           })
         : await tx.submission.create({
-            data: { assignmentId: assignment.id, studentId: request.auth!.id, textContent: parsed.data.textContent, externalUrl: parsed.data.externalUrl, status: isLate ? 'LATE' : 'SUBMITTED', submittedAt: new Date() },
+            data: { assignmentId: assignment.id, studentId: request.auth?.id ?? '', textContent: parsed.data.textContent, externalUrl: parsed.data.externalUrl, status: isLate ? 'LATE' : 'SUBMITTED', submittedAt: new Date() },
           });
       await tx.submissionVersion.create({
         data: { submissionId: submission.id, version, content: { textContent: parsed.data.textContent ?? null, externalUrl: parsed.data.externalUrl ?? null } },
@@ -131,7 +131,7 @@ router.post('/:assignmentId/submissions', requireAuth, requireCsrf, requireRoles
 
 router.get('/:assignmentId/submissions', requireAuth, requireRoles('INSTRUCTOR', 'MENTOR', 'ADMINISTRATOR', 'SUPER_ADMIN'), async (request, response, next) => {
   try {
-    if (!await canManageAssignment(request.params.assignmentId, request.auth!.id, request.auth!.role)) {
+    if (!await canManageAssignment(request.params.assignmentId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot review this assignment.' } });
       return;
     }
@@ -155,7 +155,7 @@ router.post('/:assignmentId/submissions/:submissionId/grade', requireAuth, requi
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Provide marks and feedback.' } });
       return;
     }
-    if (!await canManageAssignment(request.params.assignmentId, request.auth!.id, request.auth!.role)) {
+    if (!await canManageAssignment(request.params.assignmentId, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot grade this assignment.' } });
       return;
     }
