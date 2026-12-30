@@ -171,7 +171,7 @@ router.post('/login', async (request, response, next) => {
 router.get('/me', requireAuth, async (request, response, next) => {
   try {
     const user = await prisma.user.findUnique({
-      where: { id: request.auth!.id },
+      where: { id: request.auth?.id ?? '' },
       select: { id: true, email: true, role: true, status: true, profile: { select: { fullName: true, avatarUrl: true, headline: true } } },
     });
     response.status(200).json({ data: { user } });
@@ -182,8 +182,8 @@ router.get('/me', requireAuth, async (request, response, next) => {
 
 router.post('/refresh', requireAuth, requireCsrf, async (request, response, next) => {
   try {
-    await prisma.session.update({ where: { id: request.authSession!.id }, data: { revokedAt: new Date() } });
-    const csrfToken = await createSession(request.auth!.id, request, response);
+    await prisma.session.update({ where: { id: request.authSession?.id ?? '' }, data: { revokedAt: new Date() } });
+    const csrfToken = await createSession(request.auth?.id ?? '', request, response);
     response.status(200).json({ data: { csrfToken }, message: 'Session refreshed.' });
   } catch (error) {
     next(error);
@@ -192,7 +192,7 @@ router.post('/refresh', requireAuth, requireCsrf, async (request, response, next
 
 router.post('/logout', requireAuth, requireCsrf, async (request, response, next) => {
   try {
-    await prisma.session.update({ where: { id: request.authSession!.id }, data: { revokedAt: new Date() } });
+    await prisma.session.update({ where: { id: request.authSession?.id ?? '' }, data: { revokedAt: new Date() } });
     clearCookies(response);
     response.status(200).json({ message: 'Signed out successfully.' });
   } catch (error) {
