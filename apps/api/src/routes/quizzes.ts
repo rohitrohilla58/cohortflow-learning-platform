@@ -15,9 +15,9 @@ async function canManage(cohortId: string, userId: string, role: string) {
 router.get('/cohorts/:cohortId', requireAuth, async (request, response, next) => {
   try {
     const cohort = await prisma.cohort.findUnique({ where: { id: request.params.cohortId } });
-    const staff = await prisma.cohortStaff.findFirst({ where: { cohortId: request.params.cohortId, userId: request.auth!.id } });
-    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: request.params.cohortId, studentId: request.auth!.id, status: { in: ['CONFIRMED', 'COMPLETED'] } } });
-    if (!cohort || (!staff && !enrolment && cohort.instructorId !== request.auth!.id && !['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth!.role))) {
+    const staff = await prisma.cohortStaff.findFirst({ where: { cohortId: request.params.cohortId, userId: request.auth?.id ?? '' } });
+    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: request.params.cohortId, studentId: request.auth?.id ?? '', status: { in: ['CONFIRMED', 'COMPLETED'] } } });
+    if (!cohort || (!staff && !enrolment && cohort.instructorId !== request.auth?.id ?? '' && !['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT'))) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot access quizzes for this cohort.' } });
       return;
     }
@@ -49,7 +49,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
       return;
     }
     const cohort = await prisma.cohort.findUnique({ where: { id: request.params.cohortId } });
-    if (!cohort || cohort.courseId !== parsed.data.courseId || !await canManage(cohort.id, request.auth!.id, request.auth!.role)) {
+    if (!cohort || cohort.courseId !== parsed.data.courseId || !await canManage(cohort.id, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot create a quiz for this cohort.' } });
       return;
     }
@@ -64,7 +64,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
       data: {
         courseId: cohort.courseId,
         cohortId: cohort.id,
-        creatorId: request.auth!.id,
+        creatorId: request.auth?.id ?? '',
         title: parsed.data.title,
         timeLimitMin: parsed.data.timeLimitMin,
         passPercent: parsed.data.passPercent,
@@ -90,12 +90,12 @@ router.post('/:quizId/start', requireAuth, requireCsrf, requireRoles('STUDENT'),
       response.status(404).json({ error: { code: 'QUIZ_NOT_FOUND', message: 'Quiz not found.' } });
       return;
     }
-    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: quiz.cohortId, studentId: request.auth!.id, status: { in: ['CONFIRMED', 'COMPLETED'] } } });
+    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: quiz.cohortId, studentId: request.auth?.id ?? '', status: { in: ['CONFIRMED', 'COMPLETED'] } } });
     if (!enrolment) {
       response.status(403).json({ error: { code: 'NOT_ENROLLED', message: 'You must be enrolled to attempt this quiz.' } });
       return;
     }
-    const attempt = await prisma.quizAttempt.create({ data: { quizId: quiz.id, studentId: request.auth!.id, answers: {} } });
+    const attempt = await prisma.quizAttempt.create({ data: { quizId: quiz.id, studentId: request.auth?.id ?? '', answers: {} } });
     response.status(201).json({ data: { attempt }, message: 'Quiz attempt started.' });
   } catch (error) { next(error); }
 });
@@ -117,7 +117,7 @@ router.post('/attempts/:attemptId/submit', requireAuth, requireCsrf, requireRole
         },
       },
     });
-    if (!attempt || attempt.studentId !== request.auth!.id) {
+    if (!attempt || attempt.studentId !== request.auth?.id ?? '') {
       response.status(404).json({ error: { code: 'ATTEMPT_NOT_FOUND', message: 'Quiz attempt not found.' } });
       return;
     }
@@ -155,7 +155,7 @@ router.post('/attempts/:attemptId/submit', requireAuth, requireCsrf, requireRole
 router.get('/mine', requireAuth, requireRoles('STUDENT'), async (request, response, next) => {
   try {
     const attempts = await prisma.quizAttempt.findMany({
-      where: { studentId: request.auth!.id },
+      where: { studentId: request.auth?.id ?? '' },
       include: { quiz: { select: { id: true, title: true, passPercent: true } } },
       orderBy: { startedAt: 'desc' },
     });
