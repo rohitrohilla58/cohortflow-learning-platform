@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { scoreQuiz } from '../domain/quiz.js';
@@ -14,10 +15,10 @@ async function canManage(cohortId: string, userId: string, role: string) {
 
 router.get('/cohorts/:cohortId', requireAuth, async (request, response, next) => {
   try {
-    const cohort = await prisma.cohort.findUnique({ where: { id: request.params.cohortId } });
-    const staff = await prisma.cohortStaff.findFirst({ where: { cohortId: request.params.cohortId, userId: request.auth?.id ?? '' } });
-    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: request.params.cohortId, studentId: request.auth?.id ?? '', status: { in: ['CONFIRMED', 'COMPLETED'] } } });
-    if (!cohort || (!staff && !enrolment && cohort.instructorId !== request.auth?.id ?? '' && !['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT'))) {
+    const cohort = await prisma.cohort.findUnique({ where: { id: routeParam(request.params.cohortId) } });
+    const staff = await prisma.cohortStaff.findFirst({ where: { cohortId: routeParam(request.params.cohortId), userId: request.auth?.id ?? '' } });
+    const enrolment = await prisma.enrolment.findFirst({ where: { cohortId: routeParam(request.params.cohortId), studentId: request.auth?.id ?? '', status: { in: ['CONFIRMED', 'COMPLETED'] } } });
+    if (!cohort || (!staff && !enrolment && cohort.instructorId !== (request.auth?.id ?? '') && !['ADMINISTRATOR', 'SUPER_ADMIN'].includes(request.auth?.role ?? 'STUDENT'))) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot access quizzes for this cohort.' } });
       return;
     }
@@ -48,7 +49,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Review quiz details.', details: parsed.error.flatten() } });
       return;
     }
-    const cohort = await prisma.cohort.findUnique({ where: { id: request.params.cohortId } });
+    const cohort = await prisma.cohort.findUnique({ where: { id: routeParam(request.params.cohortId) } });
     if (!cohort || cohort.courseId !== parsed.data.courseId || !await canManage(cohort.id, request.auth?.id ?? '', request.auth?.role ?? 'STUDENT')) {
       response.status(403).json({ error: { code: 'FORBIDDEN', message: 'You cannot create a quiz for this cohort.' } });
       return;
@@ -85,7 +86,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, requireRoles('INSTRU
 
 router.post('/:quizId/start', requireAuth, requireCsrf, requireRoles('STUDENT'), async (request, response, next) => {
   try {
-    const quiz = await prisma.quiz.findUnique({ where: { id: request.params.quizId } });
+    const quiz = await prisma.quiz.findUnique({ where: { id: routeParam(request.params.quizId) } });
     if (!quiz) {
       response.status(404).json({ error: { code: 'QUIZ_NOT_FOUND', message: 'Quiz not found.' } });
       return;
@@ -108,7 +109,7 @@ router.post('/attempts/:attemptId/submit', requireAuth, requireCsrf, requireRole
       return;
     }
     const attempt = await prisma.quizAttempt.findUnique({
-      where: { id: request.params.attemptId },
+      where: { id: routeParam(request.params.attemptId) },
       include: {
         quiz: {
           include: {
@@ -117,7 +118,7 @@ router.post('/attempts/:attemptId/submit', requireAuth, requireCsrf, requireRole
         },
       },
     });
-    if (!attempt || attempt.studentId !== request.auth?.id ?? '') {
+    if (!attempt || attempt.studentId !== (request.auth?.id ?? '')) {
       response.status(404).json({ error: { code: 'ATTEMPT_NOT_FOUND', message: 'Quiz attempt not found.' } });
       return;
     }
