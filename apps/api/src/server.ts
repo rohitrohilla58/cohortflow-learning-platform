@@ -1,9 +1,11 @@
 import 'dotenv/config';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import pino from 'pino';
 import pinoHttp from 'pino-http';
+import { authRouter } from './routes/auth.js';
 
 const app = express();
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'info' });
@@ -14,6 +16,7 @@ app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: webUrl, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
 app.use(pinoHttp({ logger }));
 
 app.get('/health', (_request, response) => {
@@ -30,6 +33,8 @@ app.get('/api/v1', (_request, response) => {
     message: 'API is running',
   });
 });
+
+app.use('/api/v1/auth', authRouter);
 
 app.use((_request, response) => {
   response.status(404).json({
