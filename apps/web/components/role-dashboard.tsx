@@ -61,6 +61,8 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
         Quizzes: '/dashboard/quizzes',
         Community: '/dashboard/community',
         Notifications: '/dashboard/notifications',
+        Certificates: '/dashboard/certificates',
+        Support: '/dashboard/support',
       }
     : user.role === 'INSTRUCTOR'
       ? {
@@ -71,7 +73,14 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
           Quizzes: '/instructor/quizzes/new',
         }
       : user.role === 'ADMINISTRATOR' || user.role === 'SUPER_ADMIN'
-        ? { Courses: '/admin/courses', Reports: '/admin/reports' }
+        ? {
+            Analytics: '/admin/analytics',
+            Users: '/admin/users',
+            Courses: '/admin/courses',
+            Reports: '/admin/reports',
+            Support: '/admin/support',
+            'Audit logs': '/admin/audit-logs',
+          }
         : { 'Assigned cohorts': '/mentor', 'Project reviews': '/mentor' };
   return (
     <div className="min-h-screen bg-[#f7f8fc] lg:flex">
