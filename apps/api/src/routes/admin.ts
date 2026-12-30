@@ -1,6 +1,7 @@
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
-import type { Prisma } from '@prisma/client';
+import type { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
 
@@ -43,7 +44,7 @@ router.patch('/users/:userId/status', requireAuth, requireCsrf, requireRoles('AD
       return;
     }
     const actorId = request.auth?.id ?? '';
-    const target = await prisma.user.findUnique({ where: { id: request.params.userId } });
+    const target = await prisma.user.findUnique({ where: { id: routeParam(request.params.userId) } });
     if (!target || target.role === 'SUPER_ADMIN' || target.id === actorId) {
       response.status(403).json({ error: { code: 'PROTECTED_ACCOUNT', message: 'This account cannot be changed by this action.' } });
       return;
@@ -65,12 +66,12 @@ router.patch('/users/:userId/role', requireAuth, requireCsrf, requireRoles('SUPE
       return;
     }
     const actorId = request.auth?.id ?? '';
-    if (request.params.userId === actorId) {
+    if (routeParam(request.params.userId) === actorId) {
       response.status(409).json({ error: { code: 'SELF_ROLE_CHANGE', message: 'You cannot change your own role.' } });
       return;
     }
     const updated = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.update({ where: { id: request.params.userId }, data: { role: parsed.data.role } });
+      const user = await tx.user.update({ where: { id: routeParam(request.params.userId) }, data: { role: parsed.data.role } });
       await tx.auditLog.create({ data: { actorId, action: 'USER_ROLE_CHANGED', entityType: 'User', entityId: user.id, metadata: { role: parsed.data.role } } });
       return user;
     });
@@ -99,14 +100,14 @@ router.get('/settings', requireAuth, requireRoles('SUPER_ADMIN'), async (_reques
 router.put('/settings/:key', requireAuth, requireCsrf, requireRoles('SUPER_ADMIN'), async (request, response, next) => {
   try {
     const parsed = z.object({ value: z.unknown() }).safeParse(request.body);
-    if (!parsed.success || !/^[a-zA-Z0-9._-]{2,100}$/.test(request.params.key)) {
+    if (!parsed.success || !/^[a-zA-Z0-9._-]{2,100}$/.test(routeParam(request.params.key))) {
       response.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid setting key or value.' } });
       return;
     }
     const setting = await prisma.setting.upsert({
-      where: { key: request.params.key },
+      where: { key: routeParam(request.params.key) },
       update: { value: parsed.data.value as Prisma.InputJsonValue },
-      create: { key: request.params.key, value: parsed.data.value as Prisma.InputJsonValue },
+      create: { key: routeParam(request.params.key), value: parsed.data.value as Prisma.InputJsonValue },
     });
     await prisma.auditLog.create({ data: { actorId: request.auth?.id ?? '', action: 'SETTING_UPDATED', entityType: 'Setting', entityId: setting.id, metadata: { key: setting.key } } });
     response.status(200).json({ data: { setting } });
