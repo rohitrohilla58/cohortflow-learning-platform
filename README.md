@@ -4,7 +4,7 @@
 
 CohortFlow is a cohort-based Learning Management System. A course is the learning programme; a cohort is a scheduled batch with its own instructor, dates, capacity and learners. The product brings course content, enrolment, live-session scheduling, assignments, quizzes, cohort discussions, notifications and course-completion certificates into one workspace.
 
-> Status: active portfolio implementation. The source is committed to GitHub, but a fresh-clone build and complete end-to-end journeys have not yet been verified on the latest commit. It is not deployed.
+ > Status: active portfolio implementation. The latest GitHub Actions checkout/install, Prisma schema validation, lint, typecheck, automated tests and production build passed (run 52723633109). Full manual browser journeys and deployment are still outstanding.
 
 ## Product roles
 
