@@ -12,11 +12,11 @@ type DashboardUser = {
 };
 
 const menus: Record<DashboardUser['role'], string[]> = {
-  STUDENT: ['Overview', 'My courses', 'Live classes', 'Assignments', 'Quizzes', 'Community', 'Notifications', 'Certificates', 'Support'],
+  STUDENT: ['Overview', 'My courses', 'Live classes', 'Assignments', 'Quizzes', 'Community', 'Notifications', 'Certificates', 'Payments', 'Support'],
   INSTRUCTOR: ['Overview', 'Course builder', 'Cohorts', 'Sessions', 'Assignments', 'Quizzes', 'Submissions'],
   MENTOR: ['Overview', 'Assigned cohorts', 'Project reviews'],
   ADMINISTRATOR: ['Dashboard', 'Analytics', 'Users', 'Courses', 'Reports', 'Support'],
-  SUPER_ADMIN: ['Dashboard', 'Analytics', 'Users', 'Courses', 'Reports', 'Support', 'Audit logs'],
+  SUPER_ADMIN: ['Dashboard', 'Analytics', 'Users', 'Courses', 'Reports', 'Support', 'Settings', 'Audit logs'],
 };
 
 export function RoleDashboard({ allowedRoles, heading, description }: { allowedRoles: DashboardUser['role'][]; heading: string; description: string }) {
@@ -63,6 +63,7 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
         Community: '/dashboard/community',
         Notifications: '/dashboard/notifications',
         Certificates: '/dashboard/certificates',
+        Payments: '/dashboard/payments',
         Support: '/dashboard/support',
       }
     : user.role === 'INSTRUCTOR'
@@ -83,6 +84,7 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
             Courses: '/admin/courses',
             Reports: '/admin/reports',
             Support: '/admin/support',
+            Settings: '/admin/settings',
             'Audit logs': '/admin/audit-logs',
           }
         : { Overview: '/mentor', 'Assigned cohorts': '/mentor', 'Project reviews': '/mentor' };
