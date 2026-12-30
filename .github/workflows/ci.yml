@@ -56,3 +56,7 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm --filter @cohortflow/web exec playwright install chromium
+      - name: Browser smoke tests
+        run: pnpm test:e2e
