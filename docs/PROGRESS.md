@@ -45,7 +45,7 @@
 - Rate limiting is process-local and needs a shared store for multi-instance deployment.
 - OpenAPI is a documented subset; not every route is fully described yet.
 - No deployment has been performed.
-- The latest GitHub Actions quality workflow is green (run 52723633109), but Playwright smoke tests are not yet wired into CI and full browser journeys remain unverified.
+- The latest GitHub Actions quality workflow is green (run 52723872935), including Playwright smoke tests. Full multi-role browser journeys remain unverified.
 
 ## Execution constraints
 
