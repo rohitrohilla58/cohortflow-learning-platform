@@ -107,7 +107,7 @@ router.put('/settings/:key', requireAuth, requireCsrf, requireRoles('SUPER_ADMIN
     const setting = await prisma.setting.upsert({
       where: { key: routeParam(request.params.key) },
       update: { value: jsonValue },
-      create: { key: routeParam(request.params.key), value: parsed.data.value as Prisma.InputJsonValue },
+      create: { key: routeParam(request.params.key), value: jsonValue },
     });
     await prisma.auditLog.create({ data: { actorId: request.auth?.id ?? '', action: 'SETTING_UPDATED', entityType: 'Setting', entityId: setting.id, metadata: { key: setting.key } } });
     response.status(200).json({ data: { setting } });
