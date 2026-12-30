@@ -12,7 +12,7 @@ type DashboardUser = {
 };
 
 const menus: Record<DashboardUser['role'], string[]> = {
-  STUDENT: ['Overview', 'My courses', 'Live classes', 'Assignments', 'Quizzes', 'Community', 'Notifications', 'Certificates', 'Payments', 'Profile'],
+  STUDENT: ['Overview', 'My courses', 'Live classes', 'Assignments', 'Quizzes', 'Community', 'Notifications', 'Certificates', 'Payments', 'Support', 'Profile'],
   INSTRUCTOR: ['Overview', 'Course builder', 'Cohorts', 'Students', 'Sessions', 'Assignments', 'Submissions', 'Discussions', 'Announcements', 'Analytics'],
   MENTOR: ['Overview', 'Assigned cohorts', 'Project reviews', 'Discussions'],
   ADMINISTRATOR: ['Dashboard', 'Users', 'Instructors', 'Courses', 'Categories', 'Cohorts', 'Enrolments', 'Payments', 'Reports', 'Support', 'Settings', 'Audit logs'],
@@ -74,6 +74,7 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
         }
       : user.role === 'ADMINISTRATOR' || user.role === 'SUPER_ADMIN'
         ? {
+            Dashboard: '/admin',
             Analytics: '/admin/analytics',
             Users: '/admin/users',
             Courses: '/admin/courses',
@@ -91,7 +92,7 @@ export function RoleDashboard({ allowedRoles, heading, description }: { allowedR
         <div className="mt-auto rounded-2xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-800">Need a hand?</p><p className="mt-1 text-xs leading-5 text-slate-500">Visit the help centre for support.</p><a href="/faq" className="mt-3 inline-flex text-xs font-semibold text-indigo-700">Help centre →</a></div>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 lg:px-8"><div><p className="text-xs font-semibold text-slate-400">{user.role.replaceAll('_', ' ')}</p><p className="mt-1 text-sm font-semibold text-slate-900">{user.profile?.fullName ?? user.email}</p></div><div className="flex items-center gap-3"><span className="hidden text-sm text-slate-500 sm:inline">{user.email}</span><button onClick={logout} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Sign out</button></div></header>
+        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 lg:px-8"><div><p className="text-xs font-semibold text-slate-400">{user.role.replaceAll('_', ' ')}</p><p className="mt-1 text-sm font-semibold text-slate-900">{user.profile?.fullName ?? user.email}</p></div><div className="flex items-center gap-3"><span className="hidden text-sm text-slate-500 sm:inline">{user.email}</span><button type="button" onClick={logout} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Sign out</button></div></header>
         <main className="mx-auto max-w-7xl px-5 py-9 lg:px-8">
           <p className="text-xs font-bold tracking-[.18em] text-indigo-600">YOUR COHORTFLOW</p><h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">{heading}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{description}</p>
           {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
