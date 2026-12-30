@@ -1,6 +1,6 @@
 # Quality gate for the complete CohortFlow monorepo
 # Continuous integration for CohortFlow
-name: CI
+name: CohortFlow CI
 
 on:
   push:
