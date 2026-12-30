@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { routeParam } from '../lib/route-param.js';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf } from '../middleware/auth.js';
@@ -19,7 +20,7 @@ router.get('/mine', requireAuth, async (request, response, next) => {
 
 router.patch('/:notificationId/read', requireAuth, requireCsrf, async (request, response, next) => {
   try {
-    const item = await prisma.notification.findFirst({ where: { id: request.params.notificationId, userId: request.auth?.id ?? '' } });
+    const item = await prisma.notification.findFirst({ where: { id: routeParam(request.params.notificationId), userId: request.auth?.id ?? '' } });
     if (!item) {
       response.status(404).json({ error: { code: 'NOTIFICATION_NOT_FOUND', message: 'Notification not found.' } });
       return;
