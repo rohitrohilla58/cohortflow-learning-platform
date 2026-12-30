@@ -53,7 +53,7 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, async (request, resp
     }
     const post = await prisma.post.create({ data: { cohortId: request.params.cohortId, authorId: request.auth?.id ?? '', ...parsed.data } });
     const cohort = await prisma.cohort.findUnique({ where: { id: post.cohortId } });
-    if (cohort && cohort.instructorId !== request.auth?.id ?? '') {
+    if (cohort && cohort.instructorId !== (request.auth?.id ?? '')) {
       await createInAppNotification({
         userId: cohort.instructorId,
         type: 'COMMUNITY_POST',
@@ -80,7 +80,7 @@ router.post('/:postId/comments', requireAuth, requireCsrf, async (request, respo
       return;
     }
     const comment = await prisma.comment.create({ data: { postId: post.id, authorId: request.auth?.id ?? '', body: parsed.data.body } });
-    if (post.authorId !== request.auth?.id ?? '') {
+    if (post.authorId !== (request.auth?.id ?? '')) {
       await createInAppNotification({
         userId: post.authorId,
         type: 'DISCUSSION_REPLY',
