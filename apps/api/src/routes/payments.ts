@@ -42,7 +42,7 @@ router.post('/enrolments/:enrolmentId/simulate', requireAuth, requireCsrf, requi
       });
       const updatedEnrolment = await tx.enrolment.update({
         where: { id: enrolment.id },
-        data: { status: status === 'SUCCESS' ? 'CONFIRMED' : 'PENDING' },
+        data: { status: status === 'SUCCESS' ? 'CONFIRMED' : 'CANCELLED' },
       });
       await tx.auditLog.create({
         data: {
