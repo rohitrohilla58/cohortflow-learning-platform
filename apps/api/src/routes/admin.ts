@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth, requireCsrf, requireRoles } from '../middleware/auth.js';
 
@@ -104,8 +105,8 @@ router.put('/settings/:key', requireAuth, requireCsrf, requireRoles('SUPER_ADMIN
     }
     const setting = await prisma.setting.upsert({
       where: { key: request.params.key },
-      update: { value: parsed.data.value as object },
-      create: { key: request.params.key, value: parsed.data.value as object },
+      update: { value: parsed.data.value as Prisma.InputJsonValue },
+      create: { key: request.params.key, value: parsed.data.value as Prisma.InputJsonValue },
     });
     await prisma.auditLog.create({ data: { actorId: request.auth?.id ?? '', action: 'SETTING_UPDATED', entityType: 'Setting', entityId: setting.id, metadata: { key: setting.key } } });
     response.status(200).json({ data: { setting } });
