@@ -178,8 +178,6 @@ model Course {
   cohorts Cohort[]
   assignments Assignment[]
   quizzes Quiz[]
-  assignments Assignment[]
-  quizzes Quiz[]
   reviews Review[]
   certificates Certificate[]
   @@index([status, publishedAt])
@@ -242,7 +240,6 @@ model Cohort {
   enrolments Enrolment[]
   sessions LiveSession[]
   assignments Assignment[]
-  quizzes Quiz[]
   quizzes Quiz[]
   posts Post[]
   announcements Announcement[]
