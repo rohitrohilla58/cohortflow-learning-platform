@@ -58,9 +58,9 @@ router.post('/cohorts/:cohortId', requireAuth, requireCsrf, async (request, resp
         userId: cohort.instructorId,
         type: 'COMMUNITY_POST',
         title: 'New cohort discussion',
-        message: 'A learner started a discussion: ' + post.title,
+        message: `A learner started a discussion: ${post.title}`,
         href: '/instructor',
-        dedupeKey: 'post:' + post.id,
+        dedupeKey: `post:${post.id}`,
       });
     }
     response.status(201).json({ data: { post }, message: 'Discussion posted.' });
@@ -85,9 +85,9 @@ router.post('/:postId/comments', requireAuth, requireCsrf, async (request, respo
         userId: post.authorId,
         type: 'DISCUSSION_REPLY',
         title: 'New reply to your discussion',
-        message: 'Someone replied to: ' + post.title,
+        message: `Someone replied to: ${post.title}`,
         href: '/dashboard/community',
-        dedupeKey: 'comment:' + comment.id,
+        dedupeKey: `comment:${comment.id}`,
       });
     }
     response.status(201).json({ data: { comment }, message: 'Comment added.' });
